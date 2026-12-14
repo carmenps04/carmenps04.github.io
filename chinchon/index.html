@@ -365,7 +365,7 @@ function drawCard(st,id,from){
 function discardCard(st,id,c,close){
   if(st.status!=='jugando'||st.turn!==id||st.phase!=='descartar')return null;
   const h=st.hands[id],i=h.indexOf(c);
-  if(i<0||c===st.taken)return null;
+  if(i<0)return null;
   const rest=h.filter((_,k)=>k!==i);
   if(close){const ev=evaluate(rest,st.cfg);if(!ev.can)return null;st.hands[id]=rest;st.discard.push(c);st.taken=null;st.closeCard=c;return finishRound(st,id,ev)}
   st.hands[id]=rest;st.discard.push(c);st.taken=null;
@@ -719,13 +719,12 @@ function renderGame(v,closing){
     let hint='',ev=null;
     if(myTurn&&st.phase==='descartar'){
       if(sel){
-        if(sel===st.taken)hint='No puedes descartar la carta que acabas de coger.';
-        else{ev=evaluate(hand.filter(c=>c!==sel),cf);hint=ev.can?`Si sueltas ${esc(cardName(sel))} puedes cerrar con ${esc(kindText(ev.kind,ev.b.p))} (${ev.pts>0?'+':''}${ev.pts}).`:`Si sueltas ${esc(cardName(sel))} te quedan ${ev.b.p} puntos sueltos.`}
+        {ev=evaluate(hand.filter(c=>c!==sel),cf);hint=ev.can?`Si sueltas ${esc(cardName(sel))} puedes cerrar con ${esc(kindText(ev.kind,ev.b.p))} (${ev.pts>0?'+':''}${ev.pts}).`:`Si sueltas ${esc(cardName(sel))} te quedan ${ev.b.p} puntos sueltos.`}
       }else{
-        const opts=hand.filter(c=>c!==st.taken).map(c=>({c,e:evaluate(hand.filter(x=>x!==c),cf)})).filter(o=>o.e.can).sort((a,b)=>a.e.pts-b.e.pts);
+        const opts=hand.map(c=>({c,e:evaluate(hand.filter(x=>x!==c),cf)})).filter(o=>o.e.can).sort((a,b)=>a.e.pts-b.e.pts);
         hint=opts.length?`Puedes cerrar soltando ${esc(cardName(opts[0].c))}.`:'Toca una carta para seleccionarla.';
       }
-      const okSel=sel&&sel!==st.taken;
+      const okSel=!!sel;
       h+=`<div class="mfoot"><p class="hint">${hint}</p><div class="acts"><button class="btn out" data-act="descartar" ${okSel?'':'disabled'}>Descartar</button><button class="btn pri" data-act="cerrar" ${okSel&&ev&&ev.can?'':'disabled'}>${ev&&ev.can&&ev.chin?'Chinchón':'Cerrar'}</button></div></div>`;
     }else if(!closing){const b=best(hand);h+=`<p class="hint mute">Tienes ${b.p} puntos sueltos.${b.m.length?' Borde verde: cartas que combinan.':''}<span class="tip"> Arrastra las cartas para ordenarlas.</span></p>`}
     h+='</div>';
