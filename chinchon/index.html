@@ -202,7 +202,7 @@ th:first-child,td:first-child{text-align:left}
 .mine{grid-area:me;display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1vh,8px)}
 .mhead{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
 .hand{display:flex;justify-content:center;padding:clamp(8px,2vh,18px) 0 2px}
-.hand .card{--cw:clamp(36px,min(14vw,9.5vh),90px);margin-left:6px;cursor:pointer;transition:transform .15s;box-shadow:-3px 0 8px rgba(0,0,0,.28)}
+.hand .card{--cw:clamp(36px,min(14vw,9.5vh),90px);margin-left:6px;cursor:grab;touch-action:none;transition:transform .15s;box-shadow:-3px 0 8px rgba(0,0,0,.28)}
 .hand .card:first-child{margin-left:0}
 .hand .card.sel{transform:translateY(-16px);box-shadow:0 0 0 3px var(--ink);z-index:2}
 .hint{text-align:center;margin:0;font-size:15px}
@@ -234,9 +234,13 @@ th:first-child,td:first-child{text-align:left}
 .ov .cols .panel{background:none;border:0;padding:0}
 @media(max-width:600px){.table.many .pl.top .who .av{display:none}.table.many .pl.top .who{padding:3px 4px 3px 10px}.table.many .pl.top .backs .card{margin-left:calc(var(--cw)*-.7)}.table.many .pl.top .backs .card:first-child{margin-left:0}.table.many .pl.top{flex-direction:row;gap:6px}.table.many .side.top{gap:4px 10px}.cmsg{font-size:13px}.cmsg strong{font-size:18px}.table.many .pl.left .who,.table.many .pl.right .who{padding:4px 6px;gap:2px}}
 @media(max-width:380px){.bar h2{font-size:16px}.bar .btn{padding:0 12px}}
+@media(max-height:700px){.tip{display:none}}
+@media(max-width:400px){.sortby .seg{padding:3px;gap:2px}.sortby .seg button{padding:0 6px;font-size:12px}.mhead{gap:6px}.mine .who{padding:3px 8px 3px 3px}}
 @media(max-height:700px){.table.many .sortby .seg button{min-height:30px}.table.many .mfoot .hint{font-size:13px}.table.many .side{gap:4px 10px}.table.many .pl{gap:4px}.table.many .center{gap:4px}}
 @media(max-height:700px){.table{padding-block:8px!important;row-gap:8px!important}}
 @media(max-height:460px){#v-mesa{padding-block:6px}.bar{margin-bottom:4px}.bar h2{font-size:16px}.bar .t span,.sortby,.cmsg{display:none}.bar .btn{min-height:34px}.table{border-radius:18px}.acts .btn{min-height:38px}}
+.hand .card.ph{opacity:.25}
+.card.ghost{position:fixed;z-index:70;pointer-events:none;transform:rotate(-4deg) scale(1.06);box-shadow:0 16px 30px rgba(0,0,0,.5);cursor:grabbing}
 .flyer{position:fixed;z-index:60;pointer-events:none;transform-origin:0 0}
 @media(max-width:600px){.bar h2{font-size:18px}.bar .t span{font-size:13px}.bar .btn{min-height:38px;padding:0 14px;font-size:14px}.sortby .seg button{padding:0 8px;font-size:12px}.hand .card{margin-left:calc(var(--cw)*-.3)}.pile span{font-size:12px;white-space:nowrap}.table{grid-template-columns:minmax(74px,1fr) minmax(0,1.8fr) minmax(74px,1fr);padding:14px 6px 18px;border-radius:24px;gap:12px 4px}}
 </style>
@@ -631,6 +635,7 @@ function barHTML(){
 }
 
 function renderMesa(){
+  if(drag){pendingRender=true;return}
   const v=$('v-mesa');
   if(!mesa){v.innerHTML=barHTML()+'<p class="mute">Cargando mesa…</p>';return}
   if(mesa.missing){v.innerHTML=barHTML()+(mesa.fromCache?'<p class="mute">Cargando mesa…</p>':'<div class="note">Esta mesa ya no existe: quien la creó la ha eliminado.</div>');return}
@@ -660,10 +665,14 @@ function renderLobby(v){
   v.innerHTML=h;
 }
 
+let manual=store.get('manual',{key:'',order:[]}),drag=null,dragEnd=0,pendingRender=false;
+function handKey(){return mesa?(code||'local')+':'+(mesa.round||0):''}
+function setManual(order){manual={key:handKey(),order};store.set('manual',manual);if(sortMode!=='libre'){sortMode='libre';store.set('orden',sortMode)}}
 function sortHand(h){
   const bySuit=(a,b)=>isJ(a)-isJ(b)||SUITS.indexOf(suitOf(a))-SUITS.indexOf(suitOf(b))||rankOf(a)-rankOf(b);
   const byNum=(a,b)=>isJ(a)-isJ(b)||rankOf(a)-rankOf(b)||SUITS.indexOf(suitOf(a))-SUITS.indexOf(suitOf(b));
   const b=best(h),inM=new Set(b.m.flat());
+  if(sortMode==='libre'){const base=manual.key===handKey()?manual.order.filter(c=>h.includes(c)):[];return{cards:[...base,...h.filter(c=>!base.includes(c))],inM}}
   if(sortMode==='palo')return{cards:[...h].sort(bySuit),inM};
   if(sortMode==='numero')return{cards:[...h].sort(byNum),inM};
   return{cards:[...b.m.flatMap(arrange),...[...b.l].sort(bySuit)],inM};
@@ -704,7 +713,7 @@ function renderGame(v,closing){
     const hand=st.hands[me];if(sel&&!hand.includes(sel))sel=null;
     const {cards,inM}=sortHand(hand);
     const p=st.players[me];
-    const sortH=`<div class="sortby"><div class="seg">${[['jugadas','Jugadas'],['palo','Palo'],['numero','Número']].map(([k,t])=>`<button data-act="orden" data-v="${k}" aria-pressed="${sortMode===k}">${t}</button>`).join('')}</div></div>`;
+    const sortH=`<div class="sortby"><div class="seg">${[['jugadas','Jugadas'],['palo','Palo'],['numero','Número'],['libre','Libre']].map(([k,t])=>`<button data-act="orden" data-v="${k}" aria-pressed="${sortMode===k}">${t}</button>`).join('')}</div></div>`;
     h+=`<div class="mine ${myTurn?'turn':''}" data-seat="${esc(me)}"><div class="mhead"><div class="who">${avHTML(p)}<span class="nm">Tú</span><span class="sc">${p.score}</span></div>${sortH}</div>
     <div class="hand">${cards.map(c=>cardHTML(c,(inM.has(c)?'m ':'')+(sel===c?'sel':''),closing?'':`tabindex="0" role="button" data-act="sel" aria-pressed="${sel===c}"`)).join('')}</div>`;
     let hint='',ev=null;
@@ -718,7 +727,7 @@ function renderGame(v,closing){
       }
       const okSel=sel&&sel!==st.taken;
       h+=`<div class="mfoot"><p class="hint">${hint}</p><div class="acts"><button class="btn out" data-act="descartar" ${okSel?'':'disabled'}>Descartar</button><button class="btn pri" data-act="cerrar" ${okSel&&ev&&ev.can?'':'disabled'}>${ev&&ev.can&&ev.chin?'Chinchón':'Cerrar'}</button></div></div>`;
-    }else if(!closing){const b=best(hand);h+=`<p class="hint mute">Tienes ${b.p} puntos sueltos.${b.m.length?' Borde verde: cartas que combinan.':''}</p>`}
+    }else if(!closing){const b=best(hand);h+=`<p class="hint mute">Tienes ${b.p} puntos sueltos.${b.m.length?' Borde verde: cartas que combinan.':''}<span class="tip"> Arrastra las cartas para ordenarlas.</span></p>`}
     h+='</div>';
   }else if(bottom)h+=seatHTML(st,bottom,'bottom');
   h+='</div>';
@@ -803,12 +812,49 @@ function renderResult(v){
 }
 
 document.addEventListener('click',e=>{
+  if(Date.now()-dragEnd<350&&e.target.closest('.hand')){e.preventDefault();return}
   const t=e.target.closest('[data-act],[data-av],[data-cfg],[data-stop]');if(!t||t.hasAttribute('data-stop'))return;
   if(t.dataset.av!=null){profile.av=+t.dataset.av;store.set('perfil',profile);renderProfile();return}
   if(t.dataset.cfg){const k=t.dataset.cfg,o=CFGO[k].find(([v])=>String(v)===t.dataset.v);cfg[k]=o[0];store.set('cfg2',cfg);renderCfg();return}
   act(t.dataset.act,t);
 });
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card[data-act]')){e.preventDefault();act('sel',e.target)}});
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card[data-act]')){e.preventDefault();act('sel',e.target);return}
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&sel&&document.querySelector('.hand')&&!e.target.matches('input')){
+    const cur=[...document.querySelectorAll('.hand .card[data-c]')].map(x=>x.dataset.c),i=cur.indexOf(sel),j=i+(e.key==='ArrowLeft'?-1:1);
+    if(i<0||j<0||j>=cur.length)return;e.preventDefault();[cur[i],cur[j]]=[cur[j],cur[i]];setManual(cur);renderMesa();
+    const el=document.querySelector(`.hand .card[data-c="${sel}"]`);if(el)el.focus();
+  }
+});
+document.addEventListener('pointerdown',e=>{
+  const c=e.target.closest('.hand .card[data-c][data-act]');if(!c||e.button>0)return;
+  drag={el:c,id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false};
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.on){
+    if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;
+    const r=drag.el.getBoundingClientRect();
+    drag.on=true;drag.dx=drag.x0-r.left;drag.dy=drag.y0-r.top;
+    const g=drag.el.cloneNode(true);g.classList.add('ghost');g.classList.remove('sel');g.style.setProperty('--cw',r.width+'px');g.style.left=r.left+'px';g.style.top=r.top+'px';
+    document.body.appendChild(g);drag.g=g;drag.el.classList.add('ph');
+    try{drag.el.setPointerCapture(e.pointerId)}catch(x){}
+  }
+  e.preventDefault();
+  drag.g.style.left=(e.clientX-drag.dx)+'px';drag.g.style.top=(e.clientY-drag.dy)+'px';
+  const hand=drag.el.parentElement,others=[...hand.children].filter(x=>x!==drag.el);
+  let before=null;for(const o of others){const rr=o.getBoundingClientRect();if(e.clientX<rr.left+rr.width/2){before=o;break}}
+  if(before!==drag.el.nextElementSibling||(!before&&hand.lastElementChild!==drag.el))hand.insertBefore(drag.el,before);
+},{passive:false});
+function endDrag(e){
+  if(!drag||(e&&e.pointerId!==drag.id))return;
+  const d=drag;drag=null;
+  if(!d.on){if(pendingRender){pendingRender=false;renderMesa()}return}
+  dragEnd=Date.now();d.g.remove();d.el.classList.remove('ph');
+  setManual([...document.querySelectorAll('.hand .card[data-c]')].map(x=>x.dataset.c));
+  pendingRender=false;renderMesa();
+}
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
 
 function act(a,t){
   switch(a){
@@ -857,7 +903,9 @@ function act(a,t){
       return save(st=>abandon(st,me)).then(inicio);
     case'robar':sel=null;return save(st=>drawCard(st,me,t.dataset.from));
     case'sel':sel=sel===t.dataset.c?null:t.dataset.c;return renderMesa();
-    case'orden':sortMode=t.dataset.v;store.set('orden',sortMode);return renderMesa();
+    case'orden':{
+      if(t.dataset.v==='libre'&&manual.key!==handKey()){const cur=[...document.querySelectorAll('.hand .card[data-c]')].map(e=>e.dataset.c);manual={key:handKey(),order:cur};store.set('manual',manual)}
+      sortMode=t.dataset.v;store.set('orden',sortMode);return renderMesa()}
     case'descartar':{const c=sel;sel=null;return save(st=>discardCard(st,me,c,false))}
     case'cerrar':{const c=sel;sel=null;return save(st=>discardCard(st,me,c,true))}
   }
