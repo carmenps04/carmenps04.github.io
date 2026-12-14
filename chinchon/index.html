@@ -341,11 +341,11 @@ function finishRound(st,closer,ev){
   const shared=cm.map(m=>[...m]);
   const rows=[],delta={};
   for(const id of[closer,...act.filter(x=>x!==closer)]){
-    if(id===closer){rows.push({id,melds:cm,loose:ev.chin?[]:ev.b.l,lig:[],pts:ev.pts});delta[id]=ev.pts;continue}
+    if(id===closer){rows.push({id,melds:cm.map(g=>({c:g})),loose:ev.chin?[]:ev.b.l,lig:[],pts:ev.pts});delta[id]=ev.pts;continue}
     const b=best(st.hands[id]);let l=b.l,used=[];
     if(!ev.chin){const r=layoff(l,shared);l=r.l;used=r.used}
     const pts=l.reduce((s,c)=>s+val(c),0);
-    rows.push({id,melds:b.m.map(arrange),loose:l,lig:used,pts});delta[id]=pts;
+    rows.push({id,melds:b.m.map(g=>({c:arrange(g)})),loose:l,lig:used,pts});delta[id]=pts;
   }
   for(const id of act){const p=st.players[id];p.score+=delta[id];if(p.score>cfg.lim)p.out=true}
   st.history=[...(st.history||[]),{r:st.round,d:delta}];
@@ -688,7 +688,7 @@ function renderResult(v){
   else{title=`Ronda ${st.round} terminada`;sub=`${closer} con ${how}`}
   const rows=r.rows.map(row=>{
     const p=st.players[row.id],isCl=row.id===r.closer;
-    const groups=[...(row.melds||[]).map(g=>g.map(c=>cardHTML(c,'m')).join('')),...(row.lig&&row.lig.length?[row.lig.map(c=>cardHTML(c,'m')).join('')]:[]),...(row.loose&&row.loose.length?[row.loose.map(c=>cardHTML(c)).join('')]:[])];
+    const groups=[...(row.melds||[]).map(g=>(Array.isArray(g)?g:g.c||[]).map(c=>cardHTML(c,'m')).join('')),...(row.lig&&row.lig.length?[row.lig.map(c=>cardHTML(c,'m')).join('')]:[]),...(row.loose&&row.loose.length?[row.loose.map(c=>cardHTML(c)).join('')]:[])];
     const left=cf.lim-p.score;
     const tag=isCl?'<small>Ha cerrado</small>':p.out?`<small class="out">${p.left?'Ha abandonado':'Eliminado'}</small>`:'';
     const note=p.out||left>cf.lim*.25?'':`<small>a ${left} del límite</small>`;
