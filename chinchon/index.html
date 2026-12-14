@@ -587,9 +587,10 @@ async function eliminarMesa(){
   const c=code;
   if(unMesa)unMesa();if(unSeats)unSeats();unMesa=unSeats=null;stopChat();
   try{
-    for(const d of (await db.collection('mesas/'+c+'/chat').get()).docs)await db.doc('mesas/'+c+'/chat/'+d.id).delete();
-    const ss=await db.collection('mesas/'+c+'/sillas').get();
-    for(const d of ss.docs)await db.doc('mesas/'+c+'/sillas/'+d.id).delete();
+    for(const sub of ['chat','sillas']){
+      const ss=await db.collection('mesas/'+c+'/'+sub).get();
+      for(const d of ss.docs)await db.doc('mesas/'+c+'/'+sub+'/'+d.id).delete().catch(()=>{});
+    }
     await db.doc('mesas/'+c).delete();
     toast('Mesa '+c+' eliminada.');
   }catch(e){
