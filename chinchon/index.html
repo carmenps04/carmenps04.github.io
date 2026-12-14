@@ -37,7 +37,8 @@ button{cursor:pointer;border:0;background:none}
 .s-O{color:#a8790d}.s-C{color:#c23a2c}.s-E{color:#2f5db0}.s-B{color:#2e8a55}.s-J{color:#7a4bb5}
 .card.m{border-color:#9be0bd}
 .back{background:#1c2322 repeating-linear-gradient(135deg,rgba(127,211,168,.16) 0 2px,transparent 2px 8px);border:2px solid #2c3532}
-.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;align-items:center;padding-block:72px 56px}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"brand panel" "join panel";grid-template-rows:auto minmax(0,1fr);gap:16px 48px;padding-block:32px}
+.brand{grid-area:brand}#nueva{grid-area:panel;align-self:center}.joinbox{grid-area:join;min-height:0}
 .fan{position:relative;height:300px;max-width:520px}
 .fan .card{--cw:min(170px,30vw);position:absolute;top:10px;box-shadow:0 24px 40px rgba(0,0,0,.45)}
 .hero h1{font-size:clamp(64px,9vw,124px);margin-top:28px;letter-spacing:-.03em}
@@ -54,11 +55,14 @@ label,.lb{display:block;color:var(--mute);font-size:17px;margin:26px 0 10px}
 .avs button{flex:none;width:46px;height:46px;border-radius:50%;font-size:24px;padding:0;display:grid;place-items:center;line-height:1;border:1px solid var(--line);background:var(--seg)}
 .avs button[aria-pressed=true]{border:2px solid var(--mint);background:#1f2a26}
 #nueva .pri{width:100%;margin-top:36px;min-height:60px;font-size:18px}
-@media(max-width:860px){.hero{grid-template-columns:1fr;padding-block:32px;gap:24px}.fan{height:200px;margin:0 auto;width:100%}.fan .card{--cw:min(120px,24vw)}.hero h1{margin-top:8px}}
+@media(min-width:861px){#v-inicio .hero{height:100dvh;align-content:center}#v-inicio .joinbox{overflow:auto;align-self:start;max-height:100%}#nueva{max-height:100%;overflow:auto}
+.fan{height:clamp(140px,28vh,300px)}.fan .card{--cw:min(170px,30vw,18vh)}.hero h1{font-size:clamp(52px,min(9vw,12vh),124px);margin-top:1.5vh}.hero .sub{margin-top:6px}
+#nueva{padding:clamp(18px,3.2vh,40px) clamp(22px,3vw,40px)}label,.lb{margin:clamp(8px,1.8vh,22px) 0 8px}.txt{height:clamp(44px,6vh,56px)}.seg button{min-height:clamp(38px,5vh,46px)}.avs button{width:clamp(34px,4.6vh,44px);height:clamp(34px,4.6vh,44px);font-size:clamp(18px,2.5vh,24px)}#nueva .pri{margin-top:clamp(12px,2.6vh,32px);min-height:clamp(46px,6.4vh,58px)}}
+@media(max-width:860px){.hero{grid-template-columns:1fr;grid-template-areas:"brand" "panel" "join";padding-block:24px;gap:24px}.fan{height:200px;margin:0 auto;width:100%}.fan .card{--cw:min(120px,24vw)}.hero h1{margin-top:8px}}
 </style>
 <main id="v-inicio">
   <section class="wrap hero">
-    <div>
+    <div class="brand">
       <div class="fan" id="fan" aria-hidden="true"></div>
       <h1>Chinchón</h1>
       <p class="sub">Baraja española · de 2 a 4 jugadores</p>
@@ -80,30 +84,32 @@ label,.lb{display:block;color:var(--mute);font-size:17px;margin:26px 0 10px}
         <div><span class="lb">Cerrar con</span><div class="seg" id="c-cie"></div></div>
       </div>
       <button class="btn pri" data-act="nueva" id="b-empezar">Empezar partida</button>
-      <p class="mute small" id="nota" style="margin:14px 0 0"></p>
+      <p class="mute small" id="nota" style="margin:10px 0 0"></p>
+    </div>
+    <div class="joinbox">
+      <div id="seguir"></div>
+      <h2>Unirse a una partida</h2>
+      <div id="estado" class="note hide"></div>
+      <div class="mesas" id="lista"><p class="mute">Cargando mesas…</p></div>
     </div>
   </section>
 
 <style>
-.join{padding-block:8px 64px}
-.join h2{font-size:28px;margin-bottom:16px}
+.joinbox h2{font-size:22px;margin-bottom:10px}
+.joinbox{padding-bottom:24px}
 .mesas{display:grid;gap:10px}
-.mesa{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:16px 20px}
+.mesa{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:10px 14px}
+.mesa .btn{min-height:42px;padding:0 18px;font-size:15px}
 .mesa .info{flex:1 1 220px}
 .mesa .code{font:600 22px "Space Grotesk",sans-serif;color:var(--mint);letter-spacing:.06em}
 .note{border:1px solid var(--line);border-radius:16px;padding:14px 18px;color:var(--mute);margin-bottom:12px}
 </style>
-  <section class="wrap join">
-    <div id="seguir"></div>
-    <h2>Unirse a una partida</h2>
-    <div id="estado" class="note hide"></div>
-    <div class="mesas" id="lista"><p class="mute">Cargando mesas…</p></div>
-  </section>
 </main>
 
 <style>
-#v-mesa{padding-top:28px;padding-bottom:64px}
-.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:24px}
+#v-mesa{height:100dvh;display:flex;flex-direction:column;padding-block:12px;overflow:hidden}
+#v-mesa>*{flex:none}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .bar .t{flex:1}
 .bar h2{font-size:24px}
 .bar .t span{color:var(--mute);font-size:15px}
@@ -127,11 +133,11 @@ th:first-child,td:first-child{text-align:left}
 </style>
 
 <style>
-.rhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:24px 0 40px}
-.rhead h1{font-size:clamp(44px,7vw,84px);letter-spacing:-.02em}
+.rhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:clamp(4px,2vh,24px) 0 clamp(12px,3vh,36px)}
+.rhead h1{font-size:clamp(34px,min(7vw,9vh),84px);letter-spacing:-.02em}
 .rhead p{color:var(--mute);font-size:clamp(17px,2vw,22px);margin:14px 0 0}
-.rt{border:1px solid var(--line);border-radius:24px;overflow:hidden}
-.rt .h,.rt .r{display:grid;grid-template-columns:minmax(110px,1.1fr) minmax(0,3.6fr) 90px 130px;gap:16px;align-items:center;padding:20px 28px}
+.rt{border:1px solid var(--line);border-radius:24px;overflow:auto;flex:0 1 auto!important;min-height:0}
+.rt .h,.rt .r{display:grid;grid-template-columns:minmax(110px,1.1fr) minmax(0,3.6fr) 90px 130px;gap:16px;align-items:center;padding:clamp(10px,2vh,20px) 28px}
 .rt .h{color:var(--mute);font-size:17px;padding-block:18px;border-bottom:1px solid var(--line)}
 .rt .r+.r{border-top:1px solid var(--line)}
 .rt .ta{text-align:right}
@@ -140,67 +146,78 @@ th:first-child,td:first-child{text-align:left}
 .rt .nm small.out{color:var(--red)}
 .mano{display:flex;flex-wrap:wrap;gap:10px 22px}
 .mano .g{display:flex;gap:6px}
-.mano .card{--cw:clamp(30px,3.4vw,52px)}
+.mano .card{--cw:clamp(28px,min(3.4vw,6.5vh),52px)}
 .rt .d{font:600 22px "Space Grotesk",sans-serif;text-align:right}
 .rt .d.neg{color:var(--mint)}
 .rt .tt{text-align:right}
 .rt .tt b{font:600 clamp(28px,3vw,38px)/1 "Space Grotesk",sans-serif}
 .rt .tt small{display:block;color:var(--mute);font-size:16px;margin-top:6px}
-.rnote{color:var(--mute);font-size:17px;margin:40px 0}
-.rbtn{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+.rnote{color:var(--mute);font-size:16px;margin:clamp(10px,2.5vh,32px) 0}
+.rbtn{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-top:auto}
 .rbtn .btn{min-height:60px;font-size:18px;padding:0 32px}
 @media(max-width:720px){
   .rt .h{display:none}
-  .rt .r{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"n d t" "m m m";padding:18px}
+  .rt .r{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"n d t" "m m m";padding:10px 14px;gap:6px 12px}
+  .rt .nm{font-size:17px}.rt .nm small{font-size:14px}.rt .d{font-size:18px}.rt .tt b{font-size:24px}.rhead{margin-bottom:10px}.rhead>span{font-size:14px!important}.rnote{font-size:14px;margin:8px 0}
   .rt .r>.nm{grid-area:n}.rt .r>.mano{grid-area:m}.rt .r>.d{grid-area:d}.rt .r>.tt{grid-area:t}
   .mano{gap:8px 12px}.mano .g{gap:4px}.mano .card{--cw:min(40px,calc((100vw - 120px)/7))}
   .rbtn .btn{flex:1;padding:0 14px;white-space:nowrap;font-size:16px}
 }
 </style>
 <style>
-.table{display:grid;grid-template-columns:minmax(70px,1fr) minmax(0,2.4fr) minmax(70px,1fr);grid-template-areas:". top ." "left center right" "me me me";gap:18px 8px;align-items:center;background:radial-gradient(ellipse at 50% 38%,#1a2f29,#131b19 72%);border:1px solid var(--line);border-radius:36px;padding:20px 14px 22px;min-height:min(80vh,780px)}
+.table{flex:1 1 auto!important;min-height:0;overflow:auto;grid-template-rows:auto auto auto;align-content:space-evenly;display:grid;grid-template-columns:minmax(70px,1fr) minmax(0,2.4fr) minmax(70px,1fr);grid-template-areas:". top ." "left center right" "me me me";gap:18px 8px;align-items:center;background:radial-gradient(ellipse at 50% 38%,#1a2f29,#131b19 72%);border:1px solid var(--line);border-radius:36px;padding:clamp(10px,2vh,20px) 14px}
 .pl{display:flex;flex-direction:column;align-items:center;gap:8px}
-.pl.top{grid-area:top}.pl.left{grid-area:left}.pl.right{grid-area:right}.pl.bottom{grid-area:me}
+.pl.top{grid-area:top}
+@media(min-width:601px){.pl.top{flex-direction:row;gap:14px;justify-content:center}}.pl.left{grid-area:left}.pl.right{grid-area:right}.pl.bottom{grid-area:me}
 .who{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 4px;max-width:100%}
 .who .av{width:30px;height:30px;font-size:17px}
 .who .nm{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who .sc{font:600 14px "Space Grotesk",sans-serif;background:#e9ebea;color:#141817;border-radius:999px;padding:1px 9px}
 .turnbar{height:3px;width:64px;border-radius:3px}
-.turn .turnbar{background:var(--mint);animation:blink 1.4s infinite}
-.turn>.who,.turn .who{border-color:var(--mint)}
+.turn>.who,.turn .who{border-color:var(--mint);box-shadow:0 0 0 2px rgba(127,211,168,.35);animation:glow 1.6s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 5px rgba(127,211,168,.12)}}
 @keyframes blink{50%{opacity:.3}}
 .pl.out{opacity:.4}
 .backs{display:flex;justify-content:center;min-height:20px}
-.backs .card{--cw:clamp(26px,4.6vw,46px);margin-left:calc(var(--cw)*-.6)}
+.backs .card{--cw:clamp(22px,min(4.6vw,4.6vh),46px);margin-left:calc(var(--cw)*-.6)}
 .backs .card:first-child{margin-left:0}
 .pl.left .who,.pl.right .who{flex-direction:column;border-radius:16px;padding:6px 8px;gap:4px;text-align:center}
 .pl.left .nm,.pl.right .nm{font-size:14px;max-width:90px}
 .pl.left .backs .card,.pl.right .backs .card{--cw:24px;margin-left:-16px}
 .pl.left .backs .card:first-child,.pl.right .backs .card:first-child{margin-left:0}
-.center{grid-area:center;display:flex;flex-direction:column;align-items:center;gap:16px;padding:8px 0}
+.center{grid-area:center;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.4vh,16px);padding:4px 0}
 .piles{display:flex;gap:clamp(18px,5vw,40px);align-items:flex-end}
 .pile{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--mute);font-size:13px;border-radius:12px;padding:2px}
-.pile .card{--cw:clamp(58px,15vw,100px)}
+.pile .card{--cw:clamp(44px,min(15vw,11vh),100px)}
 .deck .card{box-shadow:2px 2px 0 #0b0f0e,4px 4px 0 #26302d,6px 6px 0 #0b0f0e}
 .pile.on .card{box-shadow:0 0 0 3px var(--mint)}
 .pile:disabled{cursor:default}
 .disc .stack{position:relative}
 .disc .stack .card+.card{position:absolute;left:0;top:0;transform:rotate(7deg) translate(6px,-4px)}
-.cmsg{text-align:center;max-width:320px;font-size:15px;color:var(--mute);min-height:44px}
+.cmsg{text-align:center;max-width:320px;font-size:15px;color:var(--mute)}
 .cmsg strong{display:block;font:600 22px/1.15 "Space Grotesk",sans-serif;color:var(--ink);margin-bottom:2px}
 .cmsg strong.me{color:var(--mint)}
-.mine{grid-area:me;display:flex;flex-direction:column;align-items:center;gap:8px}
-.hand{display:flex;justify-content:center;padding:18px 0 4px}
-.hand .card{--cw:clamp(44px,14vw,90px);margin-left:6px;cursor:pointer;transition:transform .15s;box-shadow:-3px 0 8px rgba(0,0,0,.28)}
+.mine{grid-area:me;display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1vh,8px)}
+.mhead{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.hand{display:flex;justify-content:center;padding:clamp(8px,2vh,18px) 0 2px}
+.hand .card{--cw:clamp(36px,min(14vw,9.5vh),90px);margin-left:6px;cursor:pointer;transition:transform .15s;box-shadow:-3px 0 8px rgba(0,0,0,.28)}
 .hand .card:first-child{margin-left:0}
 .hand .card.sel{transform:translateY(-16px);box-shadow:0 0 0 3px var(--ink);z-index:2}
-.hint{text-align:center;min-height:22px;margin:0;font-size:15px}
+.hint{text-align:center;margin:0;font-size:15px}
+.mfoot{display:flex;gap:8px 16px;align-items:center;justify-content:center;flex-wrap:wrap}
 .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .acts .btn{min-height:46px;font-size:16px;padding:0 24px}
 .sortby{display:flex;justify-content:center}
 .sortby .seg button{min-height:34px;font-size:13px;padding:0 12px;flex:none}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:grid;place-items:center;padding:16px}
+.ov>.panel{width:min(720px,100%);max-height:calc(100dvh - 32px);overflow:auto}
+.ov .row{justify-content:space-between;margin-bottom:12px}
+.ov .cols{margin-top:0}
+.ov .cols .panel{background:none;border:0;padding:0}
+@media(max-height:700px){.table{padding-block:8px!important;row-gap:8px!important}}
+@media(max-height:460px){#v-mesa{padding-block:6px}.bar{margin-bottom:4px}.bar h2{font-size:16px}.bar .t span,.sortby,.cmsg{display:none}.bar .btn{min-height:34px}.table{border-radius:18px}.acts .btn{min-height:38px}}
 .flyer{position:fixed;z-index:60;pointer-events:none;transform-origin:0 0}
-@media(max-width:600px){.hand .card{margin-left:calc(var(--cw)*-.3)}.pile span{font-size:12px;white-space:nowrap}.table{grid-template-columns:minmax(74px,1fr) minmax(0,1.8fr) minmax(74px,1fr);padding:14px 6px 18px;border-radius:24px;gap:12px 4px}}
+@media(max-width:600px){.bar h2{font-size:18px}.bar .t span{font-size:13px}.bar .btn{min-height:38px;padding:0 14px;font-size:14px}.sortby .seg button{padding:0 8px;font-size:12px}.hand .card{margin-left:calc(var(--cw)*-.3)}.pile span{font-size:12px;white-space:nowrap}.table{grid-template-columns:minmax(74px,1fr) minmax(0,1.8fr) minmax(74px,1fr);padding:14px 6px 18px;border-radius:24px;gap:12px 4px}}
 </style>
 <main id="v-mesa" class="wrap hide"></main>
 
@@ -516,7 +533,8 @@ function barHTML(){
   const st=mesa&&!mesa.missing?mesa:null;
   const t=st&&st.local?'Contra la máquina':'Mesa '+esc(code||'');
   const sub=st&&st.round?`<span>Ronda ${st.round} · límite ${st.cfg.lim}</span>`:'';
-  return`<div class="bar"><div class="t"><h2>${t}</h2>${sub}</div><button class="btn out" data-act="inicio">Salir</button></div>`;
+  const mk=st&&st.order&&st.order.length&&st.status!=='espera'?'<button class="btn out" data-act="marcador">Marcador</button>':'';
+  return`<div class="bar"><div class="t"><h2>${t}</h2>${sub}</div>${mk}<button class="btn out" data-act="inicio">Salir</button></div>`;
 }
 
 function renderMesa(){
@@ -562,7 +580,7 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let shown=null,holdUntil=0,holdT=null;
 function seatHTML(st,id,pos){
   const p=st.players[id],n=st.hands&&st.hands[id]?st.hands[id].length:0;
-  return`<div class="pl ${pos} ${st.turn===id?'turn':''} ${p.out?'out':''}" data-seat="${esc(id)}"><div class="who">${avHTML(p)}<span class="nm">${esc(id===me?'Tú':p.name)}</span><span class="sc">${p.score}</span></div><div class="turnbar"></div><div class="backs">${p.out?`<span class="mute small">${p.left?'Ha abandonado':'Eliminado'}</span>`:backHTML().repeat(n)}</div></div>`;
+  return`<div class="pl ${pos} ${st.turn===id?'turn':''} ${p.out?'out':''}" data-seat="${esc(id)}"><div class="who">${avHTML(p)}<span class="nm">${esc(id===me?'Tú':p.name)}</span><span class="sc">${p.score}</span></div><div class="backs">${p.out?`<span class="mute small">${p.left?'Ha abandonado':'Eliminado'}</span>`:backHTML().repeat(n)}</div></div>`;
 }
 function renderGame(v,closing){
   const st=mesa,cf=st.cfg,mine=st.order.includes(me)&&st.hands&&st.hands[me]&&!st.players[me].out;
@@ -592,7 +610,8 @@ function renderGame(v,closing){
     const hand=st.hands[me];if(sel&&!hand.includes(sel))sel=null;
     const {cards,inM}=sortHand(hand);
     const p=st.players[me];
-    h+=`<div class="mine ${myTurn?'turn':''}" data-seat="${esc(me)}"><div class="who">${avHTML(p)}<span class="nm">Tú</span><span class="sc">${p.score}</span></div><div class="turnbar"></div>
+    const sortH=`<div class="sortby"><div class="seg">${[['jugadas','Por jugadas'],['palo','Por palo'],['numero','Por número']].map(([k,t])=>`<button data-act="orden" data-v="${k}" aria-pressed="${sortMode===k}">${t}</button>`).join('')}</div></div>`;
+    h+=`<div class="mine ${myTurn?'turn':''}" data-seat="${esc(me)}"><div class="mhead"><div class="who">${avHTML(p)}<span class="nm">Tú</span><span class="sc">${p.score}</span></div>${sortH}</div>
     <div class="hand">${cards.map(c=>cardHTML(c,(inM.has(c)?'m ':'')+(sel===c?'sel':''),closing?'':`tabindex="0" role="button" data-act="sel" aria-pressed="${sel===c}"`)).join('')}</div>`;
     let hint='',ev=null;
     if(myTurn&&st.phase==='descartar'){
@@ -604,14 +623,20 @@ function renderGame(v,closing){
         hint=opts.length?`Puedes cerrar soltando ${esc(cardName(opts[0].c))}.`:'Toca una carta para seleccionarla.';
       }
       const okSel=sel&&sel!==st.taken;
-      h+=`<p class="hint">${hint}</p><div class="acts"><button class="btn out" data-act="descartar" ${okSel?'':'disabled'}>Descartar</button><button class="btn pri" data-act="cerrar" ${okSel&&ev&&ev.can?'':'disabled'}>${ev&&ev.can&&ev.chin?'Chinchón':'Cerrar'}</button></div>`;
+      h+=`<div class="mfoot"><p class="hint">${hint}</p><div class="acts"><button class="btn out" data-act="descartar" ${okSel?'':'disabled'}>Descartar</button><button class="btn pri" data-act="cerrar" ${okSel&&ev&&ev.can?'':'disabled'}>${ev&&ev.can&&ev.chin?'Chinchón':'Cerrar'}</button></div></div>`;
     }else if(!closing){const b=best(hand);h+=`<p class="hint mute">Tienes ${b.p} puntos sueltos.${b.m.length?' Borde verde: cartas que combinan.':''}</p>`}
-    h+=`<div class="sortby"><div class="seg">${[['jugadas','Por jugadas'],['palo','Por palo'],['numero','Por número']].map(([k,t])=>`<button data-act="orden" data-v="${k}" aria-pressed="${sortMode===k}">${t}</button>`).join('')}</div></div></div>`;
+    h+='</div>';
   }else if(bottom)h+=seatHTML(st,bottom,'bottom');
   h+='</div>';
-  h+=`<div class="cols"><div class="panel"><h3>Marcador</h3><div class="scroll"><table><thead><tr><th>Jugador</th>${(st.history||[]).map(x=>`<th>R${x.r}</th>`).join('')}<th>Total</th></tr></thead><tbody>${st.order.map(id=>{const p=st.players[id];return`<tr><td>${esc(id===me?'Tú':p.name)}${p.out?' ✕':''}</td>${(st.history||[]).map(x=>`<td>${x.d[id]==null?'·':x.d[id]}</td>`).join('')}<td><b>${p.score}</b></td></tr>`}).join('')}</tbody></table></div><p class="mute small" style="margin:12px 0 0">${esc(cfgText(cf))}. Queda fuera quien pase de ${cf.lim}.</p></div>
-  <div class="panel"><h3>Últimas jugadas</h3><ul class="log">${[...(st.log||[])].reverse().map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>`;
+  h+=marcHTML(st);
   v.innerHTML=h;
+}
+let showMarc=false;
+function marcHTML(st){
+  if(!showMarc)return'';
+  const cf=st.cfg;
+  return`<div class="ov" data-act="cerrar-marc"><div class="panel" data-stop><div class="row" style="justify-content:flex-end"><button class="btn out" data-act="cerrar-marc">Cerrar</button></div><div class="cols"><div class="panel"><h3>Marcador</h3><div class="scroll"><table><thead><tr><th>Jugador</th>${(st.history||[]).map(x=>`<th>R${x.r}</th>`).join('')}<th>Total</th></tr></thead><tbody>${st.order.map(id=>{const p=st.players[id];return`<tr><td>${esc(id===me?'Tú':p.name)}${p.out?' ✕':''}</td>${(st.history||[]).map(x=>`<td>${x.d[id]==null?'·':x.d[id]}</td>`).join('')}<td><b>${p.score}</b></td></tr>`}).join('')}</tbody></table></div><p class="mute small" style="margin:12px 0 0">${esc(cfgText(cf))}. Queda fuera quien pase de ${cf.lim}.</p></div>
+  <div class="panel"><h3>Últimas jugadas</h3><ul class="log">${[...(st.log||[])].reverse().map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div></div></div>`;
 }
 function moveOf(a,b){
   if(!a||!b||a.missing||b.missing||!!a.local!==!!b.local||a.round!==b.round||a.status!=='jugando'||!a.hands||!b.hands)return null;
@@ -677,14 +702,14 @@ function renderResult(v){
     const canNext=imIn&&(st.local||me===st.host||me===dealer);
     btns=(imIn?'<button class="btn out" data-act="abandonar">Abandonar</button>':'<button class="btn out" data-act="inicio">Salir</button>')+(canNext?'<button class="btn pri" data-act="siguiente">Siguiente ronda</button>':`<button class="btn pri" disabled>Esperando a ${esc(pname(st,dealer))}</button>`);
   }
-  v.innerHTML=`<div class="rhead"><div><h1>${title}</h1><p>${sub}</p></div><span class="mute" style="font-size:18px">Límite ${cf.lim}</span></div>
+  v.innerHTML=marcHTML(st)+`<div class="rhead"><div><h1>${title}</h1><p>${sub}</p></div><span class="mute" style="font-size:18px">Límite ${cf.lim}</span></div>
   <div class="rt"><div class="h"><span>Jugador</span><span>Mano</span><span class="ta">Ronda</span><span class="ta">Total</span></div>${rows}</div>
   <p class="rnote">Las cartas con borde verde forman combinación; las demás suman puntos.</p>
   <div class="rbtn">${btns}</div>`;
 }
 
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-act],[data-av],[data-cfg]');if(!t)return;
+  const t=e.target.closest('[data-act],[data-av],[data-cfg],[data-stop]');if(!t||t.hasAttribute('data-stop'))return;
   if(t.dataset.av!=null){profile.av=+t.dataset.av;store.set('perfil',profile);renderProfile();return}
   if(t.dataset.cfg){const k=t.dataset.cfg,o=CFGO[k].find(([v])=>String(v)===t.dataset.v);cfg[k]=o[0];store.set('cfg2',cfg);renderCfg();return}
   act(t.dataset.act,t);
@@ -696,7 +721,9 @@ function act(a,t){
     case'nueva':return nueva();
     case'seguir':return seguir();
     case'abrir':return abrir(t.dataset.code);
-    case'inicio':return inicio();
+    case'inicio':showMarc=false;return inicio();
+    case'marcador':showMarc=true;return renderMesa();
+    case'cerrar-marc':showMarc=false;return renderMesa();
     case'invitar':{
       const url=location.href.split('#')[0]+'#mesa-'+code;
       if(navigator.share)navigator.share({title:'Chinchón',text:'¿Echamos un chinchón? Mesa '+code,url}).catch(()=>{});
