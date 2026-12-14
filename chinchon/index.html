@@ -212,6 +212,7 @@ th:first-child,td:first-child{text-align:left}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:grid;place-items:center;padding:16px}
 .ov>.panel{width:min(720px,100%);max-height:calc(100dvh - 32px);overflow:auto}
 .ov .row{justify-content:space-between;margin-bottom:12px}
+#salirov .btn{min-height:46px;font-size:15px;padding:0 18px}
 .ov .cols{margin-top:0}
 .ov .cols .panel{background:none;border:0;padding:0}
 @media(max-height:700px){.table{padding-block:8px!important;row-gap:8px!important}}
@@ -221,6 +222,11 @@ th:first-child,td:first-child{text-align:left}
 </style>
 <main id="v-mesa" class="wrap hide"></main>
 
+<div class="ov hide" id="salirov" data-act="cerrar-salir"><div class="panel" data-stop style="max-width:520px">
+  <h2>¿Eliminar la mesa?</h2>
+  <p class="mute" style="margin:12px 0 24px">Has creado esta mesa. Si la eliminas, desaparece de la lista y la partida termina para todos. Si sales sin eliminarla, podéis volver a ella más tarde.</p>
+  <div class="row" style="justify-content:flex-end"><button class="btn out" data-act="cerrar-salir">Seguir jugando</button><button class="btn out" data-act="salir-sin">Salir sin eliminar</button><button class="btn pri" data-act="eliminar">Eliminar mesa</button></div>
+</div></div>
 <div class="toast hide" id="toast" role="status"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -347,7 +353,7 @@ function finishRound(st,closer,ev){
     const pts=l.reduce((s,c)=>s+val(c),0);
     rows.push({id,melds:b.m.map(g=>({c:arrange(g)})),loose:l,lig:used,pts});delta[id]=pts;
   }
-  for(const id of act){const p=st.players[id];p.score+=delta[id];if(p.score>cfg.lim)p.out=true}
+  for(const id of act){const p=st.players[id];p.score+=delta[id];if(cfg.lim&&p.score>cfg.lim)p.out=true}
   st.history=[...(st.history||[]),{r:st.round,d:delta}];
   addLog(st,pname(st,closer)+' cierra con '+kindText(ev.kind,ev.b.p)+' ('+(ev.pts>0?'+':'')+ev.pts+').');
   for(const id of act)if(st.players[id].out)addLog(st,pname(st,id)+' queda eliminado con '+st.players[id].score+' puntos.');
@@ -370,6 +376,13 @@ function abandon(st,id){
     delete st.hands[id];
     if(st.turn===id){st.turn=nextActive(st,id);st.phase='robar'}
   }
+  return st;
+}
+function endGame(st){
+  if(st.status!=='fin_mano')return null;
+  const act=active(st);
+  st.winner=act.slice().sort((a,b)=>st.players[a].score-st.players[b].score)[0];
+  st.status='fin';addLog(st,'Partida terminada. Gana '+pname(st,st.winner)+' con '+st.players[st.winner].score+' puntos.');
   return st;
 }
 function botMove(st,id){
@@ -396,7 +409,7 @@ function botMove(st,id){
 const WEB=true;
 const AVS=['🦊','🐸','🐼','🐯','🦁','🐨','🐙','🦄','🐵','🐧','🐻','🐱','🐶','🐰','🦉','🐢'];
 const BOTS=[['Marta',3],['Pablo',10],['Lucía',14]];
-const CFGO={max:[[2,'2'],[3,'3'],[4,'4']],riv:[['maquina','Máquina'],['personas','Personas']],jok:[[false,'Sin'],[true,'Con 2']],lim:[[50,'50'],[100,'100']],cie:[[3,'≤ 3'],[5,'≤ 5']]};
+const CFGO={max:[[2,'2'],[3,'3'],[4,'4']],riv:[['maquina','Máquina'],['personas','Personas']],jok:[[false,'Sin'],[true,'Con 2']],lim:[[50,'50'],[100,'100'],[0,'Sin límite']],cie:[[3,'≤ 3'],[5,'≤ 5']]};
 const PIPS={1:[[25,40,24]],2:[[25,25,13],[25,57,13]],3:[[25,22,12],[25,41,12],[25,60,12]],4:[[16,27,12],[34,27,12],[16,56,12],[34,56,12]],6:[[16,24,11],[34,24,11],[16,42,11],[34,42,11],[16,60,11],[34,60,11]],9:[[13,27,10],[25,27,10],[37,27,10],[13,44,10],[25,44,10],[37,44,10],[13,61,10],[25,61,10],[37,61,10]]};
 PIPS[5]=[...PIPS[4],[25,41.5,12]];PIPS[7]=[...PIPS[6],[25,33,10]];PIPS[8]=[...PIPS[6],[25,33,10],[25,51,10]];
 const useP=(k,x,y,z)=>`<use href="#p${k}" x="${x-z/2}" y="${y-z/2}" width="${z}" height="${z}"/>`;
@@ -438,7 +451,8 @@ function renderCfg(){
   if(cfg.riv==='personas'&&!db){n.textContent='Jugar con personas necesita conexión con el servidor de partidas, que no está disponible ahora.';$('b-empezar').disabled=true}
   else{n.textContent=cfg.riv==='personas'?'Se crea una mesa y tus amigos entran con el enlace o desde «Unirse a una partida».':'';$('b-empezar').disabled=false}
 }
-function cfgText(c){return`${c.max} jugadores · ${c.jok?'con comodines':'sin comodines'} · límite ${c.lim} · cerrar con ≤ ${c.cie}`}
+const limText=c=>c.lim?'límite '+c.lim:'sin límite';
+function cfgText(c){return`${c.max} jugadores · ${c.jok?'con comodines':'sin comodines'} · ${limText(c)} · cerrar con ≤ ${c.cie}`}
 $('nombre').addEventListener('input',()=>{profile.name=$('nombre').value.trim().slice(0,16);store.set('perfil',profile)});
 
 function show(v){$('v-inicio').classList.toggle('hide',v!=='inicio');$('v-mesa').classList.toggle('hide',v!=='mesa');window.scrollTo(0,0)}
@@ -506,6 +520,20 @@ function abrir(c){
   unMesa=db.doc('mesas/'+c).onSnapshot(s=>{clearTimeout(t);mesa=s.exists?s.data():{missing:true,fromCache:s.metadata.fromCache};renderMesa()},()=>{clearTimeout(t);$('v-mesa').innerHTML=barHTML()+'<div class="note">Se perdió la conexión con la mesa.</div>'});
   unSeats=db.collection('mesas/'+c+'/sillas').onSnapshot(s=>{seats=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.t||0)-(b.t||0));renderMesa()},()=>{});
 }
+async function eliminarMesa(){
+  if(!db||!code||!mesa||mesa.host!==me)return;
+  const c=code;
+  if(unMesa)unMesa();if(unSeats)unSeats();unMesa=unSeats=null;
+  try{
+    const ss=await db.collection('mesas/'+c+'/sillas').get();
+    for(const d of ss.docs)await db.doc('mesas/'+c+'/sillas/'+d.id).delete();
+    await db.doc('mesas/'+c).delete();
+    toast('Mesa '+c+' eliminada.');
+  }catch(e){
+    try{const s=await db.doc('mesas/'+c).get();if(s.exists){const d=JSON.parse(JSON.stringify(s.data()));d.status='cerrada';d.updated=Date.now();await db.doc('mesas/'+c).set(d)}toast('Mesa '+c+' cerrada.')}catch(e2){toast('No se pudo eliminar la mesa.')}
+  }
+  inicio();
+}
 function inicio(){
   if(unMesa)unMesa();if(unSeats)unSeats();unMesa=unSeats=null;clearTimeout(botT);code=null;mesa=null;
   try{location.hash=''}catch(e){}
@@ -532,7 +560,7 @@ async function save(mut){
 function barHTML(){
   const st=mesa&&!mesa.missing?mesa:null;
   const t=st&&st.local?'Contra la máquina':'Mesa '+esc(code||'');
-  const sub=st&&st.round?`<span>Ronda ${st.round} · límite ${st.cfg.lim}</span>`:'';
+  const sub=st&&st.round?`<span>Ronda ${st.round} · ${limText(st.cfg)}</span>`:'';
   const mk=st&&st.order&&st.order.length&&st.status!=='espera'?'<button class="btn out" data-act="marcador">Marcador</button>':'';
   return`<div class="bar"><div class="t"><h2>${t}</h2>${sub}</div>${mk}<button class="btn out" data-act="inicio">Salir</button></div>`;
 }
@@ -540,8 +568,8 @@ function barHTML(){
 function renderMesa(){
   const v=$('v-mesa');
   if(!mesa){v.innerHTML=barHTML()+'<p class="mute">Cargando mesa…</p>';return}
-  if(mesa.missing){v.innerHTML=barHTML()+(mesa.fromCache?'<p class="mute">Cargando mesa…</p>':'<div class="note">Esta mesa no existe.</div>');return}
-  if(mesa.status==='cerrada'){v.innerHTML=barHTML()+'<div class="note">Quien creó esta mesa la ha cancelado.</div>';return}
+  if(mesa.missing){v.innerHTML=barHTML()+(mesa.fromCache?'<p class="mute">Cargando mesa…</p>':'<div class="note">Esta mesa ya no existe: quien la creó la ha eliminado.</div>');return}
+  if(mesa.status==='cerrada'){v.innerHTML=barHTML()+'<div class="note">Quien creó esta mesa la ha eliminado.</div>';return}
   if(mesa.status==='espera'){shown=mesa;return renderLobby(v)}
   const m=RM?null:moveOf(shown,mesa),b4=m?capture():null;
   if(m&&m.t==='close')holdUntil=Date.now()+1900;
@@ -562,7 +590,7 @@ function renderLobby(v){
   if(WEB)h+='<button class="btn out" data-act="invitar">Invitar amigos</button>';
   if(!sat)h+=full?'<span class="mute">La mesa está completa.</span>':'<button class="btn pri" data-act="sentarse">Sentarme</button>';
   else if(!host)h+='<button class="btn out" data-act="levantarse">Dejar el asiento</button><span class="mute">Esperando a que empiece la partida.</span>';
-  if(host)h+=`<button class="btn out" data-act="cancelar">Cancelar mesa</button><button class="btn pri" data-act="empezar" ${seats.length<2?'disabled':''}>Empezar partida</button>`;
+  if(host)h+=`<button class="btn out" data-act="eliminar">Eliminar mesa</button><button class="btn pri" data-act="empezar" ${seats.length<2?'disabled':''}>Empezar partida</button>`;
   h+='</div></div>';
   v.innerHTML=h;
 }
@@ -635,7 +663,7 @@ let showMarc=false;
 function marcHTML(st){
   if(!showMarc)return'';
   const cf=st.cfg;
-  return`<div class="ov" data-act="cerrar-marc"><div class="panel" data-stop><div class="row" style="justify-content:flex-end"><button class="btn out" data-act="cerrar-marc">Cerrar</button></div><div class="cols"><div class="panel"><h3>Marcador</h3><div class="scroll"><table><thead><tr><th>Jugador</th>${(st.history||[]).map(x=>`<th>R${x.r}</th>`).join('')}<th>Total</th></tr></thead><tbody>${st.order.map(id=>{const p=st.players[id];return`<tr><td>${esc(id===me?'Tú':p.name)}${p.out?' ✕':''}</td>${(st.history||[]).map(x=>`<td>${x.d[id]==null?'·':x.d[id]}</td>`).join('')}<td><b>${p.score}</b></td></tr>`}).join('')}</tbody></table></div><p class="mute small" style="margin:12px 0 0">${esc(cfgText(cf))}. Queda fuera quien pase de ${cf.lim}.</p></div>
+  return`<div class="ov" data-act="cerrar-marc"><div class="panel" data-stop><div class="row" style="justify-content:flex-end"><button class="btn out" data-act="cerrar-marc">Cerrar</button></div><div class="cols"><div class="panel"><h3>Marcador</h3><div class="scroll"><table><thead><tr><th>Jugador</th>${(st.history||[]).map(x=>`<th>R${x.r}</th>`).join('')}<th>Total</th></tr></thead><tbody>${st.order.map(id=>{const p=st.players[id];return`<tr><td>${esc(id===me?'Tú':p.name)}${p.out?' ✕':''}</td>${(st.history||[]).map(x=>`<td>${x.d[id]==null?'·':x.d[id]}</td>`).join('')}<td><b>${p.score}</b></td></tr>`}).join('')}</tbody></table></div><p class="mute small" style="margin:12px 0 0">${esc(cfgText(cf))}. ${cf.lim?'Queda fuera quien pase de '+cf.lim+'.':'Sin límite: la partida acaba cuando se termina desde el final de una ronda.'}</p></div>
   <div class="panel"><h3>Últimas jugadas</h3><ul class="log">${[...(st.log||[])].reverse().map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div></div></div>`;
 }
 function moveOf(a,b){
@@ -691,7 +719,7 @@ function renderResult(v){
     const groups=[...(row.melds||[]).map(g=>(Array.isArray(g)?g:g.c||[]).map(c=>cardHTML(c,'m')).join('')),...(row.lig&&row.lig.length?[row.lig.map(c=>cardHTML(c,'m')).join('')]:[]),...(row.loose&&row.loose.length?[row.loose.map(c=>cardHTML(c)).join('')]:[])];
     const left=cf.lim-p.score;
     const tag=isCl?'<small>Ha cerrado</small>':p.out?`<small class="out">${p.left?'Ha abandonado':'Eliminado'}</small>`:'';
-    const note=p.out||left>cf.lim*.25?'':`<small>a ${left} del límite</small>`;
+    const note=!cf.lim||p.out||left>cf.lim*.25?'':`<small>a ${left} del límite</small>`;
     return`<div class="r"><div class="nm">${esc(row.id===me?'Tú':p.name)}${tag}</div><div class="mano">${groups.map(g=>`<div class="g">${g}</div>`).join('')}</div><div class="d ${row.pts<0?'neg':''}">${row.pts>0?'+':row.pts<0?'−':''}${Math.abs(row.pts)}</div><div class="tt"><b>${p.score}</b>${note}</div></div>`;
   }).join('');
   const dealer=nextActive(st,st.dealer);
@@ -700,9 +728,9 @@ function renderResult(v){
   else{
     const imIn=st.players[me]&&!st.players[me].out;
     const canNext=imIn&&(st.local||me===st.host||me===dealer);
-    btns=(imIn?'<button class="btn out" data-act="abandonar">Abandonar</button>':'<button class="btn out" data-act="inicio">Salir</button>')+(canNext?'<button class="btn pri" data-act="siguiente">Siguiente ronda</button>':`<button class="btn pri" disabled>Esperando a ${esc(pname(st,dealer))}</button>`);
+    btns=(imIn?'<button class="btn out" data-act="abandonar">Abandonar</button>':'<button class="btn out" data-act="inicio">Salir</button>')+(!cf.lim&&(st.local||me===st.host)?'<button class="btn out" data-act="terminar">Terminar partida</button>':'')+(canNext?'<button class="btn pri" data-act="siguiente">Siguiente ronda</button>':`<button class="btn pri" disabled>Esperando a ${esc(pname(st,dealer))}</button>`);
   }
-  v.innerHTML=marcHTML(st)+`<div class="rhead"><div><h1>${title}</h1><p>${sub}</p></div><span class="mute" style="font-size:18px">Límite ${cf.lim}</span></div>
+  v.innerHTML=marcHTML(st)+`<div class="rhead"><div><h1>${title}</h1><p>${sub}</p></div><span class="mute" style="font-size:18px">${cf.lim?'Límite '+cf.lim:'Sin límite'}</span></div>
   <div class="rt"><div class="h"><span>Jugador</span><span>Mano</span><span class="ta">Ronda</span><span class="ta">Total</span></div>${rows}</div>
   <p class="rnote">Las cartas con borde verde forman combinación; las demás suman puntos.</p>
   <div class="rbtn">${btns}</div>`;
@@ -721,7 +749,12 @@ function act(a,t){
     case'nueva':return nueva();
     case'seguir':return seguir();
     case'abrir':return abrir(t.dataset.code);
-    case'inicio':showMarc=false;return inicio();
+    case'inicio':showMarc=false;
+      if(mesa&&!mesa.local&&!mesa.missing&&code&&mesa.host===me&&mesa.status!=='cerrada'){$('salirov').classList.remove('hide');return}
+      return inicio();
+    case'salir-sin':$('salirov').classList.add('hide');return inicio();
+    case'cerrar-salir':$('salirov').classList.add('hide');return;
+    case'eliminar':$('salirov').classList.add('hide');return eliminarMesa();
     case'marcador':showMarc=true;return renderMesa();
     case'cerrar-marc':showMarc=false;return renderMesa();
     case'invitar':{
@@ -734,7 +767,6 @@ function act(a,t){
       if(!profile.name){toast('Escribe tu nombre en «Nueva partida» y vuelve a entrar.');inicio();$('nombre').focus();return}
       db.doc('mesas/'+code+'/sillas/'+me).set({name:profile.name,av:profile.av,t:Date.now()}).catch(()=>toast('No se pudo ocupar el asiento.'));return;
     case'levantarse':db.doc('mesas/'+code+'/sillas/'+me).delete().catch(()=>{});return;
-    case'cancelar':return save(st=>{st.status='cerrada';return st});
     case'empezar':return save(st=>{
       if(st.host!==me||st.status!=='espera')return null;
       const ss=seats.slice(0,st.cfg.max);if(ss.length<2)return null;
@@ -749,6 +781,7 @@ function act(a,t){
       st.history=[];st.round=0;st.winner=null;st.log=[];addLog(st,'Empieza la revancha.');
       return deal(st);
     });
+    case'terminar':return save(st=>(st.local||st.host===me)?endGame(st):null);
     case'siguiente':return save(st=>st.status==='fin_mano'?deal(st):null);
     case'abandonar':
       if(mesa&&mesa.local){store.set('partida',null);return inicio()}

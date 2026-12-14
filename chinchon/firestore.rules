@@ -6,7 +6,7 @@ service cloud.firestore {
       allow create, update: if code.matches('^[A-Z]{4}$')
         && request.resource.data.code == code
         && request.resource.data.keys().hasAll(['status', 'cfg', 'host']);
-      allow delete: if false;
+      allow delete: if code.matches('^[A-Z]{4}$');
       match /sillas/{uid} {
         allow read: if true;
         allow write: if uid.matches('^u[a-z0-9]{8,40}$');
