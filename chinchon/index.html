@@ -397,7 +397,7 @@ function finishRound(st,closer,ev){
   for(const id of[closer,...act.filter(x=>x!==closer)]){
     if(id===closer){rows.push({id,melds:cm.map(g=>({c:g})),loose:ev.chin?[]:ev.b.l,lig:[],pts:ev.pts});delta[id]=ev.pts;continue}
     const b=best(st.hands[id]);let l=b.l,used=[];
-    if(!ev.chin){const r=layoff(l,shared);l=r.l;used=r.used}
+    if(ev.kind==='pts'){const r=layoff(l,shared);l=r.l;used=r.used}
     const pts=l.reduce((s,c)=>s+val(c),0);
     rows.push({id,melds:b.m.map(g=>({c:arrange(g)})),loose:l,lig:used,pts});delta[id]=pts;
   }
