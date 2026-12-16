@@ -281,6 +281,10 @@ th:first-child,td:first-child{text-align:left}
 .card.tr{border-color:#e0b020;box-shadow:0 0 0 1px #e0b020}
 .bhand .card{--cw:clamp(56px,min(20vw,14vh),110px)}
 .bres .h,.bres .r{grid-template-columns:minmax(120px,1.3fr) minmax(0,3fr) 90px 110px}
+.javs{display:flex;flex-wrap:wrap;gap:8px}
+.javs button{width:46px;height:46px;border-radius:50%;font-size:24px;line-height:1;padding:0;display:grid;place-items:center;border:1px solid var(--line);background:var(--seg)}
+.javs button[aria-pressed=true]{border:2px solid var(--mint);background:#1f2a26}
+#joinov .panel{max-height:calc(100dvh - 32px);overflow:auto}
 .flyer{position:fixed;z-index:60;pointer-events:none;transform-origin:0 0}
 @media(max-width:600px){.bar h2{font-size:18px}.bar .t span{font-size:13px}.bar .btn{min-height:38px;padding:0 14px;font-size:14px}.sortby .seg button{padding:0 8px;font-size:12px}.hand .card{margin-left:calc(var(--cw)*-.3)}.pile span{font-size:12px;white-space:nowrap}.table{grid-template-columns:minmax(74px,1fr) minmax(0,1.8fr) minmax(74px,1fr);padding:14px 6px 18px;border-radius:24px;gap:12px 4px}}
 </style>
@@ -293,6 +297,16 @@ th:first-child,td:first-child{text-align:left}
   <form id="cform" class="cform"><input id="cin" class="txt" maxlength="200" autocomplete="off" placeholder="Escribe un mensaje" aria-label="Mensaje"><button class="btn pri" type="submit">Enviar</button></form>
 </aside>
 <button id="chatpop" class="chatpop hide" data-act="chat"></button>
+<div class="ov hide" id="joinov" data-act="join-cancel"><form class="panel" id="joinform" data-stop style="max-width:460px">
+  <h2 id="join-t">Entrar en la mesa</h2>
+  <p class="mute" id="join-sub" style="margin:8px 0 0"></p>
+  <label for="jnombre">Tu nombre</label>
+  <input class="txt" id="jnombre" maxlength="16" autocomplete="nickname" placeholder="Cómo te verán en la mesa">
+  <span class="lb">Elige tu emoji</span>
+  <div class="javs" id="javs" role="group" aria-label="Emoji"></div>
+  <p class="small" id="join-err" style="color:var(--red);min-height:20px;margin:10px 0 0"></p>
+  <div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn out" data-act="join-cancel">Cancelar</button><button type="submit" class="btn pri">Sentarme</button></div>
+</form></div>
 <div class="ov hide" id="salirov" data-act="cerrar-salir"><div class="panel" data-stop style="max-width:520px">
   <h2>¿Eliminar la mesa?</h2>
   <p class="mute" style="margin:12px 0 24px">Has creado esta mesa. Si la eliminas, desaparece de la lista y la partida termina para todos. Si sales sin eliminarla, podéis volver a ella más tarde.</p>
@@ -780,6 +794,25 @@ async function sendChat(text){
 }
 $('quick').innerHTML=QUICK.map(q=>`<button type="button" data-act="chat-q" data-v="${esc(q)}">${esc(q)}</button>`).join('');
 $('cform').addEventListener('submit',e=>{e.preventDefault();const v=$('cin').value;$('cin').value='';sendChat(v)});
+let joinAv=0;
+function renderJavs(){$('javs').innerHTML=AVS.map((a,i)=>`<button type="button" data-jav="${i}" aria-pressed="${joinAv===i}" aria-label="Emoji ${i+1}">${a}</button>`).join('')}
+function openJoin(){
+  joinAv=profile.av||0;$('jnombre').value=profile.name||'';$('join-err').textContent='';
+  $('join-t').textContent='Entrar en la mesa '+(code||'');
+  $('join-sub').textContent=mesa&&mesa.cfg?cfgText(mesa.cfg)+(mesa.hostName?' · mesa de '+mesa.hostName:''):'';
+  renderJavs();$('joinov').classList.remove('hide');
+  if(!profile.name)setTimeout(()=>$('jnombre').focus(),50);
+}
+$('jnombre').addEventListener('input',()=>{$('join-err').textContent=''});
+$('joinform').addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=$('jnombre').value.trim().slice(0,16);
+  if(!n){$('join-err').textContent='Escribe tu nombre para sentarte.';$('jnombre').focus();return}
+  if(!db||!code){$('join-err').textContent='No hay conexión con la mesa.';return}
+  if(seats.length>=((mesa&&mesa.cfg&&mesa.cfg.max)||0)&&!seats.some(s=>s.id===me)){$('join-err').textContent='La mesa ya está completa.';return}
+  profile.name=n;profile.av=joinAv;store.set('perfil',profile);renderProfile();
+  db.doc('mesas/'+code+'/sillas/'+me).set({name:n,av:joinAv,t:Date.now()}).then(()=>$('joinov').classList.add('hide'),()=>{$('join-err').textContent='No se pudo ocupar el asiento. Inténtalo de nuevo.'});
+});
 function abrir(c){
   if(!db)return;
   if(unMesa)unMesa();if(unSeats)unSeats();clearTimeout(botT);
@@ -808,6 +841,7 @@ async function eliminarMesa(){
   inicio();
 }
 function inicio(){
+  $('joinov').classList.add('hide');
   if(unMesa)unMesa();if(unSeats)unSeats();unMesa=unSeats=null;stopChat();clearTimeout(botT);code=null;mesa=null;
   try{location.hash=''}catch(e){}
   show('inicio');renderSeguir();renderList();
@@ -1132,7 +1166,8 @@ function bAnimate(m,b4){
 document.addEventListener('click',e=>{
   if(!e.target.closest('.namerow')&&!$('avs').classList.contains('hide')){$('avs').classList.add('hide');$('avbtn').setAttribute('aria-expanded','false')}
   if(Date.now()-dragEnd<350&&e.target.closest('.hand')){e.preventDefault();return}
-  const t=e.target.closest('[data-act],[data-av],[data-cfg],[data-stop]');if(!t||t.hasAttribute('data-stop'))return;
+  const t=e.target.closest('[data-act],[data-av],[data-jav],[data-cfg],[data-stop]');if(!t||t.hasAttribute('data-stop'))return;
+  if(t.dataset.jav!=null){joinAv=+t.dataset.jav;renderJavs();return}
   if(t.dataset.av!=null){profile.av=+t.dataset.av;store.set('perfil',profile);renderProfile();$('avs').classList.add('hide');$('avbtn').setAttribute('aria-expanded','false');return}
   if(t.dataset.cfg){const k=t.dataset.cfg,o=CFGO[k].find(([v])=>String(v)===t.dataset.v);cfg[k]=o[0];store.set('cfg2',cfg);renderCfg();return}
   act(t.dataset.act,t);
@@ -1198,9 +1233,8 @@ function act(a,t){
       else if(navigator.clipboard)navigator.clipboard.writeText((isBr(mesa)?'¿Echamos una brisca?':'¿Echamos un chinchón?')+' Entra en mi mesa '+code+': '+url).then(()=>toast('Enlace copiado. Pégalo en vuestro grupo.'),()=>toast(url));
       else toast(url);
       return}
-    case'sentarse':
-      if(!profile.name){toast('Escribe tu nombre en «Nueva partida» y vuelve a entrar.');inicio();$('nombre').focus();return}
-      db.doc('mesas/'+code+'/sillas/'+me).set({name:profile.name,av:profile.av,t:Date.now()}).catch(()=>toast('No se pudo ocupar el asiento.'));return;
+    case'sentarse':return openJoin();
+    case'join-cancel':$('joinov').classList.add('hide');return;
     case'levantarse':db.doc('mesas/'+code+'/sillas/'+me).delete().catch(()=>{});return;
     case'empezar':return save(st=>{
       if(st.host!==me||st.status!=='espera')return null;
