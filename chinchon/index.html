@@ -285,6 +285,7 @@ th:first-child,td:first-child{text-align:left}
 .javs button{width:46px;height:46px;border-radius:50%;font-size:24px;line-height:1;padding:0;display:grid;place-items:center;border:1px solid var(--line);background:var(--seg)}
 .javs button[aria-pressed=true]{border:2px solid var(--mint);background:#1f2a26}
 #joinov .panel{max-height:calc(100dvh - 32px);overflow:auto}
+.pend{font-size:14px;color:var(--mint);font-weight:600}
 .flyer{position:fixed;z-index:60;pointer-events:none;transform-origin:0 0}
 @media(max-width:600px){.bar h2{font-size:18px}.bar .t span{font-size:13px}.bar .btn{min-height:38px;padding:0 14px;font-size:14px}.sortby .seg button{padding:0 8px;font-size:12px}.hand .card{margin-left:calc(var(--cw)*-.3)}.pile span{font-size:12px;white-space:nowrap}.table{grid-template-columns:minmax(74px,1fr) minmax(0,1.8fr) minmax(74px,1fr);padding:14px 6px 18px;border-radius:24px;gap:12px 4px}}
 </style>
@@ -713,11 +714,12 @@ function renderSeguir(){
 function renderList(){
   if(!db)return;
   const now=Date.now();
-  const vis=mesas.filter(m=>m&&m.cfg&&(m.status==='espera'||((m.status==='jugando'||m.status==='fin_mano')&&m.order&&m.order.includes(me)))&&now-(m.updated||0)<864e5);
+  const joinable=m=>m.cfg.game!=='brisca'&&m.players&&m.order&&m.order.filter(id=>m.players[id]&&!m.players[id].out).length<MAXP;
+  const vis=mesas.filter(m=>m&&m.cfg&&(m.status==='espera'||((m.status==='jugando'||m.status==='fin_mano')&&m.order&&(m.order.includes(me)||joinable(m))))&&now-(m.updated||0)<864e5);
   if(!vis.length){$('lista').innerHTML='<p class="mute">No hay mesas abiertas ahora. Elige «Personas» en Nueva partida para crear una.</p>';return}
   $('lista').innerHTML=vis.map(m=>{
     const inG=m.order&&m.order.includes(me);
-    const btn=m.status==='espera'?'Entrar':(inG?'Volver':'Mirar');
+    const btn=m.status==='espera'?'Entrar':(inG?'Volver':'Unirse');
     const st=m.status==='espera'?'Esperando jugadores':'En juego · ronda '+(m.round||1);
     return`<div class="mesa"><span class="code">${esc(m.code)}</span><div class="info"><b>Mesa de ${esc(m.hostName)}</b><div class="mute small">${esc(st)} · ${esc(cfgText(m.cfg))}</div></div><button class="btn out" data-act="abrir" data-code="${esc(m.code)}">${btn}</button></div>`;
   }).join('');
@@ -794,12 +796,26 @@ async function sendChat(text){
 }
 $('quick').innerHTML=QUICK.map(q=>`<button type="button" data-act="chat-q" data-v="${esc(q)}">${esc(q)}</button>`).join('');
 $('cform').addEventListener('submit',e=>{e.preventDefault();const v=$('cin').value;$('cin').value='';sendChat(v)});
+const MAXP=8;
+function pendingSeats(st){return seats.filter(x=>!st.order.includes(x.id))}
+function canLateJoin(st){return!!(st&&!st.local&&!isBr(st)&&code&&(st.status==='jugando'||st.status==='fin_mano')&&st.order&&!st.order.includes(me)&&!seats.some(x=>x.id===me)&&active(st).length+pendingSeats(st).length<MAXP)}
+function iAmPending(st){return!!(st&&!st.local&&st.order&&!st.order.includes(me)&&seats.some(x=>x.id===me)&&st.status!=='espera')}
+function addLate(st){
+  const pend=pendingSeats(st).sort((a,b)=>(a.t||0)-(b.t||0));if(!pend.length)return;
+  const top=Math.max(0,...active(st).map(id=>st.players[id].score));
+  for(const x of pend){
+    if(active(st).length>=MAXP)break;
+    st.order.push(x.id);st.players[x.id]={name:String(x.name||'Jugador').slice(0,16),av:+x.av||0,score:top,out:false};
+    addLog(st,pname(st,x.id)+' se une a la partida con '+top+' puntos.');
+  }
+  st.cfg.max=Math.max(st.cfg.max||0,st.order.length);st.cfg.decks=decksFor(active(st).length,st.cfg.jok);
+}
 let joinAv=0;
 function renderJavs(){$('javs').innerHTML=AVS.map((a,i)=>`<button type="button" data-jav="${i}" aria-pressed="${joinAv===i}" aria-label="Emoji ${i+1}">${a}</button>`).join('')}
 function openJoin(){
   joinAv=profile.av||0;$('jnombre').value=profile.name||'';$('join-err').textContent='';
-  $('join-t').textContent='Entrar en la mesa '+(code||'');
-  $('join-sub').textContent=mesa&&mesa.cfg?cfgText(mesa.cfg)+(mesa.hostName?' · mesa de '+mesa.hostName:''):'';
+  $('join-t').textContent=(mesa&&mesa.status!=='espera'?'Unirme a la partida · mesa ':'Entrar en la mesa ')+(code||'');
+  $('join-sub').textContent=mesa&&mesa.status!=='espera'&&mesa.players?'Entrarás en la próxima ronda con '+Math.max(0,...active(mesa).map(id=>mesa.players[id].score))+' puntos, los de quien más tiene ahora.':mesa&&mesa.cfg?cfgText(mesa.cfg)+(mesa.hostName?' · mesa de '+mesa.hostName:''):'';
   renderJavs();$('joinov').classList.remove('hide');
   if(!profile.name)setTimeout(()=>$('jnombre').focus(),50);
 }
@@ -809,9 +825,10 @@ $('joinform').addEventListener('submit',e=>{
   const n=$('jnombre').value.trim().slice(0,16);
   if(!n){$('join-err').textContent='Escribe tu nombre para sentarte.';$('jnombre').focus();return}
   if(!db||!code){$('join-err').textContent='No hay conexión con la mesa.';return}
-  if(seats.length>=((mesa&&mesa.cfg&&mesa.cfg.max)||0)&&!seats.some(s=>s.id===me)){$('join-err').textContent='La mesa ya está completa.';return}
+  const late=mesa&&mesa.status!=='espera';
+  if(late?!canLateJoin(mesa):(seats.length>=((mesa&&mesa.cfg&&mesa.cfg.max)||0)&&!seats.some(s=>s.id===me))){$('join-err').textContent=late?'La partida ya tiene '+MAXP+' jugadores.':'La mesa ya está completa.';return}
   profile.name=n;profile.av=joinAv;store.set('perfil',profile);renderProfile();
-  db.doc('mesas/'+code+'/sillas/'+me).set({name:n,av:joinAv,t:Date.now()}).then(()=>$('joinov').classList.add('hide'),()=>{$('join-err').textContent='No se pudo ocupar el asiento. Inténtalo de nuevo.'});
+  db.doc('mesas/'+code+'/sillas/'+me).set({name:n,av:joinAv,t:Date.now()}).then(()=>{$('joinov').classList.add('hide');if(late)toast('Te has unido. Entrarás en la próxima ronda con los puntos de quien más tenga.')},()=>{$('join-err').textContent='No se pudo ocupar el asiento. Inténtalo de nuevo.'});
 });
 function abrir(c){
   if(!db)return;
@@ -870,7 +887,8 @@ function barHTML(){
   const sub=st&&st.round?(isBr(st)?`<span>Brisca · mano ${st.round} · triunfo ${SUITN[st.trumpSuit]||''}</span>`:`<span>Ronda ${st.round} · ${limText(st.cfg)}</span>`):'';
   const mk=st&&st.order&&st.order.length&&st.status!=='espera'?'<button class="btn out" data-act="marcador">Marcador</button>':'';
   const ch=st&&!st.local&&code&&db?`<button class="btn out" data-act="chat">Chat${unread?`<span class="badge">${unread}</span>`:''}</button>`:'';
-  return`<div class="bar"><div class="t"><h2>${t}</h2>${sub}</div>${ch}${mk}<button class="btn out" data-act="inicio">Salir</button></div>`;
+  const jn=st&&canLateJoin(st)?'<button class="btn pri" data-act="sentarse">Unirme a la partida</button>':st&&iAmPending(st)?'<span class="pend">Entras en la próxima ronda</span><button class="btn out" data-act="levantarse">Cancelar</button>':'';
+  return`<div class="bar"><div class="t"><h2>${t}</h2>${sub}</div>${jn}${ch}${mk}<button class="btn out" data-act="inicio">Salir</button></div>`;
 }
 
 function renderMesa(){
@@ -1046,7 +1064,8 @@ function renderResult(v){
   else{
     const imIn=st.players[me]&&!st.players[me].out;
     const canNext=imIn&&(st.local||me===st.host||me===dealer);
-    btns=(imIn?'<button class="btn out" data-act="abandonar">Abandonar</button>':'<button class="btn out" data-act="inicio">Salir</button>')+(!cf.lim&&(st.local||me===st.host)?'<button class="btn out" data-act="terminar">Terminar partida</button>':'')+(canNext?'<button class="btn pri" data-act="siguiente">Siguiente ronda</button>':`<button class="btn pri" disabled>Esperando a ${esc(pname(st,dealer))}</button>`);
+    if(!imIn&&canLateJoin(st))btns='<button class="btn pri" data-act="sentarse">Unirme a la partida</button>';else if(iAmPending(st))btns='<span class="pend">Entras en la próxima ronda</span>';else btns='';
+    btns+=(imIn?'<button class="btn out" data-act="abandonar">Abandonar</button>':'<button class="btn out" data-act="inicio">Salir</button>')+(!cf.lim&&(st.local||me===st.host)?'<button class="btn out" data-act="terminar">Terminar partida</button>':'')+(canNext?'<button class="btn pri" data-act="siguiente">Siguiente ronda</button>':`<button class="btn pri" disabled>Esperando a ${esc(pname(st,dealer))}</button>`);
   }
   v.innerHTML=marcHTML(st)+`<div class="rhead"><div><h1>${title}</h1><p>${sub}</p></div><span class="mute" style="font-size:18px">${cf.lim?'Límite '+cf.lim:'Sin límite'}</span></div>
   <div class="rt"><div class="h"><span>Jugador</span><span>Mano</span><span class="ta">Ronda</span><span class="ta">Total</span></div>${rows}</div>
@@ -1252,10 +1271,11 @@ function act(a,t){
       for(const id of st.order){st.players[id].score=0;st.players[id].out=false;delete st.players[id].left}
       st.history=[];st.round=0;st.winner=null;st.log=[];addLog(st,'Empieza la revancha.');
       if(isBr(st)){st.winTeam=null;bAssignTeams(st);return bDeal(st)}
+      if(!st.local)addLate(st);
       return deal(st);
     });
     case'terminar':return save(st=>(st.local||st.host===me)?endGame(st):null);
-    case'siguiente':return save(st=>st.status==='fin_mano'?(isBr(st)?bDeal(st):deal(st)):null);
+    case'siguiente':return save(st=>{if(st.status!=='fin_mano')return null;if(isBr(st))return bDeal(st);if(!st.local)addLate(st);return deal(st)});
     case'bjugar':{const c=sel;sel=null;return save(st=>bPlay(st,me,c))}
     case'bcambiar':return save(st=>bExchange(st,me));
     case'abandonar':
