@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chinchón</title>
-<meta name="description" content="Juego de chinchón con baraja española para 2 a 4 jugadores, contra la máquina o con amigos online, cada uno desde su móvil. Se elige nombre, avatar, rivales, comodines, límite de puntos y regla de cierre; la página reparte, valida los cierres y muestra cada ronda en una tabla con las manos y los puntos. Diseño oscuro y minimalista con cartas de oros, copas, espadas y bastos dibujadas en línea.">
+<title>Chinchón y brisca</title>
+<meta name="description" content="Juegos de cartas con baraja española: chinchón (de 2 a 8 jugadores) y brisca (individual o por parejas), contra la máquina u online con amigos, cada uno desde su móvil. Se elige nombre, avatar, rivales y reglas; la página reparte, controla los turnos con tiempo límite, tiene chat y muestra cada ronda en una tabla. Mesa de tapete verde con cartas ilustradas de oros, copas, espadas y bastos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
@@ -62,27 +62,33 @@ label,.lb{display:block;color:var(--mute);font-size:17px;margin:26px 0 10px}
 @media(min-width:861px){#v-inicio .hero{height:100dvh;align-content:center}#v-inicio .joinbox{overflow:auto;align-self:start;max-height:100%}#nueva{max-height:100%;overflow:auto}
 .fan{height:clamp(140px,28vh,300px)}.fan .card{--cw:min(170px,30vw,18vh)}.hero h1{font-size:clamp(52px,min(9vw,12vh),124px);margin-top:1.5vh}.hero .sub{margin-top:6px}
 #nueva{padding:clamp(18px,3.2vh,40px) clamp(22px,3vw,40px)}label,.lb{margin:clamp(8px,1.8vh,22px) 0 8px}.txt{height:clamp(44px,6vh,56px)}.seg button{min-height:clamp(38px,5vh,46px)}.avs button{width:clamp(34px,4.6vh,44px);height:clamp(34px,4.6vh,44px);font-size:clamp(18px,2.5vh,24px)}#nueva .pri{margin-top:clamp(12px,2.6vh,32px);min-height:clamp(46px,6.4vh,58px)}}
+@media(min-width:861px) and (max-height:740px){label,.lb{margin:6px 0 6px}#nueva .pri{margin-top:12px}}
 @media(max-width:860px){.hero{grid-template-columns:1fr;grid-template-areas:"brand" "panel" "join";padding-block:24px;gap:24px}.fan{height:200px;margin:0 auto;width:100%}.fan .card{--cw:min(120px,24vw)}.hero h1{margin-top:8px}}
 </style>
 <main id="v-inicio">
   <section class="wrap hero">
     <div class="brand">
       <div class="fan" id="fan" aria-hidden="true"></div>
-      <h1>Chinchón</h1>
-      <p class="sub">Baraja española · de 2 a 8 jugadores</p>
+      <h1 id="htitle">Chinchón</h1>
+      <p class="sub" id="hsub">Baraja española · de 2 a 8 jugadores</p>
     </div>
     <div class="panel" id="nueva">
-      <h2>Nueva partida</h2>
+      <div class="phead"><h2>Nueva partida</h2><div class="seg" id="c-game"></div></div>
       <label for="nombre">Tu nombre y avatar</label>
       <div class="namerow"><input class="txt" id="nombre" maxlength="16" autocomplete="nickname" placeholder="Cómo te verán en la mesa"><button type="button" class="avbtn" id="avbtn" data-act="avpick" aria-label="Elegir avatar" aria-expanded="false"></button>
       <div class="avs hide" id="avs" role="group" aria-label="Avatar"></div></div>
-      <span class="lb">Jugadores</span>
-      <div class="seg" id="c-max"></div>
-      <div class="two">
-        <div><span class="lb">Rivales</span><div class="seg" id="c-riv"></div></div>
-        <div><span class="lb">Comodines</span><div class="seg" id="c-jok"></div></div>
+      <div class="g-ch"><span class="lb">Jugadores</span>
+      <div class="seg" id="c-max"></div></div>
+      <div class="two g-br">
+        <div><span class="lb">Modalidad</span><div class="seg" id="c-bmode"></div></div>
+        <div><span class="lb">Jugadores</span><div class="seg" id="c-bmax"></div></div>
       </div>
       <div class="two">
+        <div><span class="lb">Rivales</span><div class="seg" id="c-riv"></div></div>
+        <div class="g-ch"><span class="lb">Comodines</span><div class="seg" id="c-jok"></div></div>
+        <div class="g-br"><span class="lb">Manos para ganar</span><div class="seg" id="c-bwin"></div></div>
+      </div>
+      <div class="two g-ch">
         <div><span class="lb">Límite de puntos</span><div class="seg" id="c-lim"></div></div>
         <div><span class="lb">Cerrar con</span><div class="seg" id="c-cie"></div></div>
       </div>
@@ -257,6 +263,24 @@ th:first-child,td:first-child{text-align:left}
 .table .tb{background:#a6f0c8}
 .table .sortby .seg{background:rgba(5,18,13,.78);border-color:rgba(255,255,255,.22)}
 .table .acts .btn.out{background:rgba(5,18,13,.78);border-color:rgba(255,255,255,.3)}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.phead .seg{padding:4px}.phead .seg button{min-height:36px;padding:0 14px;font-size:15px}
+.tm{font:700 11px/1 Inter,sans-serif;color:#10231b;border-radius:999px;padding:3px 7px}
+.mt{font-size:11px;color:#a6f0c8;font-weight:600}
+.backs.open .card{--cw:clamp(26px,min(5vw,6vh),44px);margin-left:3px!important}
+.bcenter{display:flex;align-items:center;justify-content:center;gap:clamp(14px,4vw,40px);flex-wrap:wrap}
+.dstack{position:relative;width:calc(var(--pw) * 1.45);height:calc(var(--pw) * 1.4);--pw:clamp(44px,min(12vw,10vh),86px)}
+.dstack .card{--cw:var(--pw);position:absolute;top:0;left:0}
+.dstack .card.trump{transform:rotate(90deg) translate(18%,-40%);transform-origin:center}
+.dstack .back{box-shadow:2px 2px 0 #6e1826,3px 3px 0 #f5f3ef,5px 5px 0 #6e1826}
+.trick{display:flex;gap:clamp(6px,1.5vw,14px);align-items:flex-end;min-height:calc(var(--tw) * 1.4 + 18px);--tw:clamp(44px,min(11vw,10vh),86px);flex-wrap:wrap;justify-content:center;max-width:min(560px,60vw)}
+.trick>.mute{align-self:center;max-width:180px;text-align:center}
+.tslot{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:#d6e7df}
+.tslot .card{--cw:var(--tw)}
+.tslot.win .card{box-shadow:0 0 0 3px #f2c230,0 0 16px rgba(242,194,48,.5)}
+.card.tr{border-color:#e0b020;box-shadow:0 0 0 1px #e0b020}
+.bhand .card{--cw:clamp(56px,min(20vw,14vh),110px)}
+.bres .h,.bres .r{grid-template-columns:minmax(120px,1.3fr) minmax(0,3fr) 90px 110px}
 .flyer{position:fixed;z-index:60;pointer-events:none;transform-origin:0 0}
 @media(max-width:600px){.bar h2{font-size:18px}.bar .t span{font-size:13px}.bar .btn{min-height:38px;padding:0 14px;font-size:14px}.sortby .seg button{padding:0 8px;font-size:12px}.hand .card{margin-left:calc(var(--cw)*-.3)}.pile span{font-size:12px;white-space:nowrap}.table{grid-template-columns:minmax(74px,1fr) minmax(0,1.8fr) minmax(74px,1fr);padding:14px 6px 18px;border-radius:24px;gap:12px 4px}}
 </style>
@@ -460,12 +484,151 @@ function botMove(st,id){
   pool.sort((a,b)=>a.e.b.p-b.e.b.p||val(b.c)-val(a.c));
   return discardCard(st,id,pool[0].c,false);
 }
+/* ---------- BRISCA ---------- */
+const BORD=[1,3,12,11,10,7,6,5,4,2];
+const BPTS={1:11,3:10,12:4,11:3,10:2};
+const TEAMN=['A','B','C','D'];
+const isBr=st=>!!(st&&st.cfg&&st.cfg.game==='brisca');
+function bPts(c){return BPTS[rankOf(c)]||0}
+function bStr(c){return 10-BORD.indexOf(rankOf(c))}
+function bDeck(n){
+  let d=[];for(const s of SUITS)for(const r of[1,2,3,4,5,6,7,10,11,12])d.push(s+r);
+  if(n===3)d=d.filter(c=>c!=='O2');
+  if(n===6)d=d.filter(c=>rankOf(c)!==2);
+  return shuffle(d);
+}
+function bTeam(st,id){return st.players[id]?st.players[id].team:0}
+function bTeams(st){return[...new Set(st.order.map(id=>bTeam(st,id)))].sort((a,b)=>a-b)}
+function bTeamName(st,t){
+  const ids=st.order.filter(id=>bTeam(st,id)===t);
+  return st.cfg.bmode==='par'?'Pareja '+TEAMN[t]+' ('+ids.map(id=>pname(st,id)).join(' y ')+')':pname(st,ids[0]);
+}
+function bAssignTeams(st){
+  const n=st.order.length,par=st.cfg.bmode==='par';
+  st.order.forEach((id,i)=>{st.players[id].team=par?i%(n/2):i});
+  st.teamWins={};for(const t of bTeams(st))st.teamWins[t]=0;
+}
+function bDeal(st){
+  const act=active(st);
+  st.dealer=st.dealer&&st.players[st.dealer]?nextActive(st,st.dealer):act[act.length-1];
+  const d=bDeck(act.length);st.hands={};
+  for(const id of act)st.hands[id]=d.splice(-3);
+  st.trump=d.pop();st.trumpSuit=suitOf(st.trump);st.deck=d;
+  st.trick=[];st.won={};st.tricks={};st.lastTrick=null;st.result=null;
+  st.round=(st.round||0)+1;st.status='jugando';st.phase='jugar';
+  st.turn=nextActive(st,st.dealer);st.turnStart=Date.now();
+  addLog(st,'Mano '+st.round+': reparte '+pname(st,st.dealer)+'. Triunfo: '+SUITN[st.trumpSuit]+'.');
+  return st;
+}
+function bWinIdx(trick,T){
+  let w=0;
+  for(let i=1;i<trick.length;i++){
+    const a=trick[w].c,b=trick[i].c;
+    const aT=suitOf(a)===T,bT=suitOf(b)===T;
+    if(bT&&!aT)w=i;
+    else if(bT===aT&&suitOf(b)===suitOf(a)&&bStr(b)>bStr(a))w=i;
+  }
+  return w;
+}
+function bCanExch(st,id){
+  if(!isBr(st)||st.status!=='jugando'||st.turn!==id||!st.trump||!st.deck||!st.deck.length)return null;
+  const T=st.trumpSuit,tr=rankOf(st.trump),h=st.hands[id]||[];
+  if(h.includes(T+'7')&&[10,11,12,3,1].includes(tr))return T+'7';
+  if(h.includes(T+'2')&&[4,5,6,7].includes(tr))return T+'2';
+  return null;
+}
+function bExchange(st,id){
+  const c=bCanExch(st,id);if(!c)return null;
+  const h=st.hands[id];h[h.indexOf(c)]=st.trump;
+  addLog(st,pname(st,id)+' cambia el '+cardName(c)+' por el triunfo ('+cardName(st.trump)+').');
+  st.trump=c;return st;
+}
+function bPlay(st,id,c){
+  if(!isBr(st)||st.status!=='jugando'||st.turn!==id)return null;
+  const h=st.hands[id],i=h?h.indexOf(c):-1;if(i<0)return null;
+  h.splice(i,1);st.trick.push({id,c});
+  const act=active(st);
+  if(st.trick.length<act.length){st.turn=nextActive(st,id);st.turnStart=Date.now();return st}
+  const wi=bWinIdx(st.trick,st.trumpSuit),win=st.trick[wi].id,t=bTeam(st,win);
+  const cards=st.trick.map(x=>x.c),pts=cards.reduce((s,x)=>s+bPts(x),0);
+  st.won[t]=[...(st.won[t]||[]),...cards];st.tricks[t]=(st.tricks[t]||0)+1;
+  st.lastTrick={winner:win,cards:st.trick,pts,n:(st.lastTrick?st.lastTrick.n:0)+1};
+  addLog(st,pname(st,win)+' se lleva la baza'+(pts?' (+'+pts+')':'')+'.');
+  st.trick=[];
+  if(st.deck.length||st.trump){
+    let p=win;
+    for(let k=0;k<act.length;k++){
+      if(st.deck.length)st.hands[p].push(st.deck.pop());
+      else if(st.trump){st.hands[p].push(st.trump);st.trump=null}
+      p=nextActive(st,p);
+    }
+    if(!st.deck.length&&!st.trump)addLog(st,'Se acaba el mazo: últimas bazas.');
+  }
+  if(act.every(x=>!st.hands[x].length))return bFinish(st);
+  st.turn=win;st.turnStart=Date.now();
+  return st;
+}
+function bFinish(st){
+  const teams=bTeams(st),pts={};
+  for(const t of teams)pts[t]=(st.won[t]||[]).reduce((s,x)=>s+bPts(x),0);
+  const max=Math.max(...teams.map(t=>pts[t])),top=teams.filter(t=>pts[t]===max);
+  const winner=top.length===1?top[0]:null;
+  if(winner!=null)st.teamWins[winner]=(st.teamWins[winner]||0)+1;
+  st.history=[...(st.history||[]),{r:st.round,pts,w:winner}];
+  st.result={pts,winner,tricks:{...st.tricks}};
+  addLog(st,winner==null?'Mano empatada a '+max+'.':'Gana la mano '+bTeamName(st,winner)+' con '+pts[winner]+' puntos.');
+  const champ=teams.find(t=>(st.teamWins[t]||0)>=(st.cfg.bwin||1));
+  if(champ!=null){st.status='fin';st.winTeam=champ;addLog(st,'Gana la partida '+bTeamName(st,champ)+'.')}
+  else st.status='fin_mano';
+  st.turn=null;st.phase=null;
+  return st;
+}
+function bAbandon(st,id){
+  if(!isBr(st)||!st.players[id]||st.status==='fin')return null;
+  const t=bTeam(st,id);st.players[id].out=true;st.players[id].left=true;
+  addLog(st,pname(st,id)+' abandona la partida.');
+  const others=bTeams(st).filter(x=>x!==t);
+  const best=others.sort((a,b)=>(st.teamWins[b]||0)-(st.teamWins[a]||0))[0];
+  st.status='fin';st.winTeam=best;st.turn=null;
+  addLog(st,'Gana la partida '+bTeamName(st,best)+'.');
+  return st;
+}
+function bCheap(h,T){
+  return[...h].sort((a,b)=>bPts(a)-bPts(b)||(suitOf(a)===T)-(suitOf(b)===T)||bStr(a)-bStr(b))[0];
+}
+function bBot(st,id){
+  if(bCanExch(st,id))return bExchange(st,id);
+  const h=st.hands[id],T=st.trumpSuit,tr=st.trick,isT=c=>suitOf(c)===T;
+  const n=active(st).length;
+  let c;
+  if(!tr.length){
+    const plain=h.filter(x=>!isT(x)&&!bPts(x));
+    c=plain.length?bCheap(plain,T):bCheap(h,T);
+  }else{
+    const wc=tr[bWinIdx(tr,T)],mate=bTeam(st,wc.id)===bTeam(st,id);
+    const trickPts=tr.reduce((s,x)=>s+bPts(x.c),0),last=tr.length===n-1;
+    const beats=h.filter(x=>bWinIdx([...tr,{id,c:x}],T)===tr.length);
+    if(mate&&(last||isT(wc.c)||bStr(wc.c)>=9)){
+      const load=h.filter(x=>!isT(x)).sort((a,b)=>bPts(b)-bPts(a));
+      c=load.length&&bPts(load[0])?load[0]:bCheap(h,T);
+    }else if(beats.length&&(trickPts>=4||beats.some(x=>!isT(x)))){
+      c=[...beats].sort((a,b)=>isT(a)-isT(b)||bPts(a)-bPts(b)||bStr(a)-bStr(b))[0];
+      if(isT(c)&&trickPts<4&&!last)c=bCheap(h,T);
+    }else c=bCheap(h,T);
+  }
+  return bPlay(st,id,c);
+}
+function bTimeout(st,id){
+  if(!isBr(st)||st.status!=='jugando'||st.turn!==id)return null;
+  addLog(st,'Se acaba el tiempo de '+pname(st,id)+'.');
+  return bPlay(st,id,bCheap(st.hands[id],st.trumpSuit));
+}
 /*ENDLOGIC*/
 
 const WEB=true;
 const AVS=['🦊','🐸','🐼','🐯','🦁','🐨','🐙','🦄','🐵','🐧','🐻','🐱','🐶','🐰','🦉','🐢','🐺'];
 const BOTS=[['Marta',3],['Pablo',10],['Lucía',14],['Javi',8],['Sara',11],['Diego',0],['Elena',5]];
-const CFGO={max:[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7'],[8,'8']],riv:[['maquina','Máquina'],['personas','Personas']],jok:[[false,'Sin'],[true,'Con 2']],lim:[[50,'50'],[100,'100'],[0,'Sin límite']],tt:[[0,'Sin'],[30,'30 s'],[60,'60 s'],[90,'90 s']],cie:[[3,'≤ 3'],[5,'≤ 5']]};
+const CFGO={max:[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7'],[8,'8']],riv:[['maquina','Máquina'],['personas','Personas']],jok:[[false,'Sin'],[true,'Con 2']],lim:[[50,'50'],[100,'100'],[0,'Sin límite']],tt:[[0,'Sin'],[30,'30 s'],[60,'60 s'],[90,'90 s']],game:[['chinchon','Chinchón'],['brisca','Brisca']],bmode:[['ind','Individual'],['par','Parejas']],bmax:[],bwin:[[1,'1'],[2,'2'],[3,'3']],cie:[[3,'≤ 3'],[5,'≤ 5']]};
 const PIPS={1:[[25,37,30]],2:[[25,22,15],[25,52,15]],3:[[25,19,13],[25,36,13],[25,53,13]],4:[[15.5,22,13],[34.5,22,13],[15.5,52,13],[34.5,52,13]],6:[[15.5,19,12],[34.5,19,12],[15.5,36,12],[34.5,36,12],[15.5,53,12],[34.5,53,12]],9:[[13,21,11],[25,21,11],[37,21,11],[13,37,11],[25,37,11],[37,37,11],[13,53,11],[25,53,11],[37,53,11]]};
 PIPS[5]=[...PIPS[4],[25,37,13]];PIPS[7]=[...PIPS[6],[25,27.5,11]];PIPS[8]=[...PIPS[6],[25,27.5,11],[25,44.5,11]];
 const HOLD={10:[22.4,18,9],11:[21,7.6,8.5],12:[4.2,23.6,8]};
@@ -496,7 +659,8 @@ function avHTML(p){return`<span class="av">${AVS[p&&p.av]||AVS[0]}</span>`}
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('chinchon:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{v==null?localStorage.removeItem('chinchon:'+k):localStorage.setItem('chinchon:'+k,JSON.stringify(v))}catch(e){}}};
 let profile=store.get('perfil',{name:'',av:Math.floor(Math.random()*AVS.length)});
-let cfg=Object.assign({max:3,riv:'maquina',jok:false,lim:100,cie:5,tt:60},store.get('cfg2',{}));
+let cfg=Object.assign({max:3,riv:'maquina',jok:false,lim:100,cie:5,tt:60,game:'chinchon',bmode:'ind',bmax:2,bwin:2},store.get('cfg2',{}));
+for(const[k,v]of Object.entries({game:'chinchon',bmode:'ind',bmax:2,bwin:2}))if(cfg[k]==null)cfg[k]=v;
 if(cfg.tt==null)cfg.tt=60;
 let sortMode=store.get('orden','jugadas');
 let db=null,me=null,code=null,mesa=null,seats=[],mesas=[],sel=null,busy=false,botT=null;
@@ -511,13 +675,19 @@ function renderProfile(){
   $('avs').innerHTML=AVS.map((a,i)=>`<button type="button" data-av="${i}" aria-pressed="${profile.av===i}" aria-label="Avatar ${i+1}">${a}</button>`).join('');
 }
 function renderCfg(){
+  CFGO.bmax=cfg.bmode==='par'?[[4,'4'],[6,'6']]:[[2,'2'],[3,'3'],[4,'4']];
+  if(!CFGO.bmax.some(([v])=>v===cfg.bmax))cfg.bmax=CFGO.bmax[0][0];
+  const br=cfg.game==='brisca';
+  document.querySelectorAll('.g-ch').forEach(e=>e.classList.toggle('hide',br));document.querySelectorAll('.g-br').forEach(e=>e.classList.toggle('hide',!br));
+  $('htitle').textContent=br?'Brisca':'Chinchón';$('hsub').textContent=br?'Baraja española · individual o por parejas':'Baraja española · de 2 a 8 jugadores';
   for(const k in CFGO)$('c-'+k).innerHTML=CFGO[k].map(([v,t])=>`<button type="button" data-cfg="${k}" data-v="${v}" aria-pressed="${cfg[k]===v}">${t}</button>`).join('');
   const n=$('nota');
   if(cfg.riv==='personas'&&!db){n.textContent='Jugar con personas necesita conexión con el servidor de partidas, que no está disponible ahora.';$('b-empezar').disabled=true}
+  else if(br){n.textContent=(cfg.bmode==='par'?'Los compañeros se sientan enfrente. ':'')+(cfg.riv==='personas'?'Se crea una mesa y tus amigos entran con el enlace o desde «Unirse a una partida».':'');$('b-empezar').disabled=false}
   else{const d=decksFor(cfg.max,cfg.jok);n.textContent=(d===2?'Se juega con 2 barajas ('+(cfg.jok?'100':'96')+' cartas). ':'')+(cfg.riv==='personas'?'Se crea una mesa y tus amigos entran con el enlace o desde «Unirse a una partida».':'');$('b-empezar').disabled=false}
 }
 const limText=c=>c.lim?'límite '+c.lim:'sin límite';
-function cfgText(c){const d=c.decks||decksFor(c.max,c.jok);return`${c.max} jugadores · ${d===2?'2 barajas':'1 baraja'} · ${c.jok?'con comodines':'sin comodines'} · ${limText(c)} · cerrar con ≤ ${c.cie}${c.tt?' · '+c.tt+' s por turno':''}`}
+function cfgText(c){if(c.game==='brisca')return`Brisca · ${c.bmode==='par'?'por parejas':'individual'} · ${c.max} jugadores · a ${c.bwin} mano${c.bwin>1?'s':''}${c.tt?' · '+c.tt+' s por turno':''}`;const d=c.decks||decksFor(c.max,c.jok);return`Chinchón · ${c.max} jugadores · ${d===2?'2 barajas':'1 baraja'} · ${c.jok?'con comodines':'sin comodines'} · ${limText(c)} · cerrar con ≤ ${c.cie}${c.tt?' · '+c.tt+' s por turno':''}`}
 $('nombre').addEventListener('input',()=>{profile.name=$('nombre').value.trim().slice(0,16);store.set('perfil',profile)});
 
 function show(v){$('v-inicio').classList.toggle('hide',v!=='inicio');$('v-mesa').classList.toggle('hide',v!=='mesa');window.scrollTo(0,0)}
@@ -540,7 +710,7 @@ function renderList(){
 }
 
 function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return s}
-function gameCfg(){return{max:cfg.max,jok:cfg.jok,lim:cfg.lim,cie:cfg.cie,tt:cfg.tt,decks:decksFor(cfg.max,cfg.jok)}}
+function gameCfg(){if(cfg.game==='brisca')return{game:'brisca',bmode:cfg.bmode,max:cfg.bmax,bwin:cfg.bwin,tt:cfg.tt};return{game:'chinchon',max:cfg.max,jok:cfg.jok,lim:cfg.lim,cie:cfg.cie,tt:cfg.tt,decks:decksFor(cfg.max,cfg.jok)}}
 
 function nueva(){
   if(!profile.name){toast('Escribe tu nombre primero.');$('nombre').focus();return}
@@ -550,8 +720,9 @@ function nueva(){
 function startLocal(){
   const st={local:true,cfg:gameCfg(),order:[me],players:{},history:[],round:0,dealer:null,log:[]};
   st.players[me]={name:profile.name,av:profile.av,score:0,out:false};
-  for(let i=0;i<cfg.max-1;i++){const id='bot'+(i+1);st.order.push(id);st.players[id]={name:BOTS[i][0],av:BOTS[i][1],score:0,out:false,bot:true}}
-  shown=null;holdUntil=0;mesa=deal(st);code=null;store.set('partida',mesa);
+  const nmax=st.cfg.max;
+  for(let i=0;i<nmax-1;i++){const id='bot'+(i+1);st.order.push(id);st.players[id]={name:BOTS[i][0],av:BOTS[i][1],score:0,out:false,bot:true}}
+  shown=null;holdUntil=0;if(isBr(st))bAssignTeams(st);mesa=isBr(st)?bDeal(st):deal(st);code=null;store.set('partida',mesa);
   try{location.hash='local'}catch(e){}
   show('mesa');renderMesa();botTick();
 }
@@ -560,7 +731,8 @@ function botTick(){
   clearTimeout(botT);
   if(!mesa||!mesa.local||mesa.status!=='jugando')return;
   const id=mesa.turn;if(!mesa.players[id]||!mesa.players[id].bot)return;
-  botT=setTimeout(()=>{if(!mesa||!mesa.local||mesa.turn!==id)return;save(st=>botMove(st,id))},mesa.phase==='robar'?900:1100);
+  const extra=Math.max(0,holdUntil-Date.now());
+  botT=setTimeout(()=>{if(!mesa||!mesa.local||mesa.turn!==id)return;if(holdUntil>Date.now())return botTick();save(st=>isBr(st)?bBot(st,id):botMove(st,id))},(isBr(mesa)?1000:mesa.phase==='robar'?900:1100)+extra);
 }
 
 async function crear(){
@@ -661,7 +833,7 @@ async function save(mut,quiet){
 function barHTML(){
   const st=mesa&&!mesa.missing?mesa:null;
   const t=st&&st.local?'Contra la máquina':'Mesa '+esc(code||'');
-  const sub=st&&st.round?`<span>Ronda ${st.round} · ${limText(st.cfg)}</span>`:'';
+  const sub=st&&st.round?(isBr(st)?`<span>Brisca · mano ${st.round} · triunfo ${SUITN[st.trumpSuit]||''}</span>`:`<span>Ronda ${st.round} · ${limText(st.cfg)}</span>`):'';
   const mk=st&&st.order&&st.order.length&&st.status!=='espera'?'<button class="btn out" data-act="marcador">Marcador</button>':'';
   const ch=st&&!st.local&&code&&db?`<button class="btn out" data-act="chat">Chat${unread?`<span class="badge">${unread}</span>`:''}</button>`:'';
   return`<div class="bar"><div class="t"><h2>${t}</h2>${sub}</div>${ch}${mk}<button class="btn out" data-act="inicio">Salir</button></div>`;
@@ -674,26 +846,31 @@ function renderMesa(){
   if(mesa.missing){v.innerHTML=barHTML()+(mesa.fromCache?'<p class="mute">Cargando mesa…</p>':'<div class="note">Esta mesa ya no existe: quien la creó la ha eliminado.</div>');return}
   if(mesa.status==='cerrada'){v.innerHTML=barHTML()+'<div class="note">Quien creó esta mesa la ha eliminado.</div>';return}
   if(mesa.status==='espera'){shown=mesa;return renderLobby(v)}
-  const m=RM?null:moveOf(shown,mesa),b4=m?capture():null;
+  const br=isBr(mesa);
+  const m=RM?null:(br?bMoveOf(shown,mesa):moveOf(shown,mesa)),b4=m?capture():null;
   if(m&&m.t==='close')holdUntil=Date.now()+1900;
+  if(m&&m.t==='bplay'&&m.full)holdUntil=Date.now()+1500;
+  if(RM&&br&&shown&&isBr(shown)&&mesa.lastTrick&&(!shown.lastTrick||shown.lastTrick.n!==mesa.lastTrick.n))holdUntil=Date.now()+1200;
   shown=mesa;
+  const wait=holdUntil-Date.now();
+  if(wait>0){clearTimeout(holdT);holdT=setTimeout(renderMesa,wait+20)}
   if((mesa.status==='fin_mano'||mesa.status==='fin')&&mesa.result){
-    const wait=holdUntil-Date.now();
-    if(wait>0&&mesa.hands){renderGame(v,true);clearTimeout(holdT);holdT=setTimeout(renderMesa,wait+20)}
-    else renderResult(v);
-  }else renderGame(v);
-  if(m)animateMove(m,b4);
+    if(wait>0&&mesa.hands)br?renderBGame(v,true):renderGame(v,true);
+    else br?renderBResult(v):renderResult(v);
+  }else br?renderBGame(v,wait>0):renderGame(v);
+  if(m)(m.t==='bplay'?bAnimate:animateMove)(m,b4);
 }
 
 function renderLobby(v){
   const host=mesa.host===me,sat=seats.some(s=>s.id===me),max=mesa.cfg.max,full=seats.length>=max;
   const shown=seats.slice(0,max);
   let h=barHTML()+`<div class="panel"><h2>Sala de espera</h2><p class="mute" style="margin:10px 0 0">${esc(cfgText(mesa.cfg))}. Código de la mesa: <b style="color:var(--mint)">${esc(code)}</b></p>
+  ${isBr(mesa)&&mesa.cfg.bmode==='par'?`<p class="mute small" style="margin:8px 0 0">Parejas por orden de llegada: ${mesa.cfg.max===4?'1.º y 3.º contra 2.º y 4.º':'1.º y 4.º, 2.º y 5.º, 3.º y 6.º'}. Hacen falta ${mesa.cfg.max} jugadores.</p>`:''}
   <div class="seats">${shown.map(s=>`<div class="seat">${avHTML(s)}<span>${esc(s.name)}${s.id===mesa.host?' <span class="mute small">· crea la mesa</span>':''}</span></div>`).join('')}${'<div class="seat empty">Esperando jugador…</div>'.repeat(Math.max(0,max-shown.length))}</div><div class="row">`;
   if(WEB)h+='<button class="btn out" data-act="invitar">Invitar amigos</button>';
   if(!sat)h+=full?'<span class="mute">La mesa está completa.</span>':'<button class="btn pri" data-act="sentarse">Sentarme</button>';
   else if(!host)h+='<button class="btn out" data-act="levantarse">Dejar el asiento</button><span class="mute">Esperando a que empiece la partida.</span>';
-  if(host)h+=`<button class="btn out" data-act="eliminar">Eliminar mesa</button><button class="btn pri" data-act="empezar" ${seats.length<2?'disabled':''}>Empezar partida</button>`;
+  if(host)h+=`<button class="btn out" data-act="eliminar">Eliminar mesa</button><button class="btn pri" data-act="empezar" ${seats.length<2||(isBr(mesa)&&mesa.cfg.bmode==='par'&&seats.length<max)?'disabled':''}>Empezar partida</button>`;
   h+='</div></div>';
   v.innerHTML=h;
 }
@@ -843,6 +1020,115 @@ function renderResult(v){
   <div class="rbtn">${btns}</div>`;
 }
 
+/* ---------- BRISCA: pantallas ---------- */
+const TCOL=['#7fd3a8','#f2c230','#c9a2f5','#8ec5ff'];
+function bTag(st,id){
+  if(st.cfg.bmode!=='par')return'';
+  const t=bTeam(st,id);return`<span class="tm" style="background:${TCOL[t]}">${TEAMN[t]}</span>`;
+}
+function bMate(st){
+  if(st.cfg.bmode!=='par'||!st.players[me])return[];
+  return st.order.filter(id=>id!==me&&bTeam(st,id)===bTeam(st,me));
+}
+function bSeatHTML(st,id,pos,showCards){
+  const p=st.players[id],h=st.hands&&st.hands[id]?st.hands[id]:[];
+  const mate=bMate(st).includes(id);
+  const cards=p.left?'<span class="mute small">Ha abandonado</span>':showCards?h.map(c=>cardHTML(c,'mini')).join(''):backHTML().repeat(h.length);
+  return`<div class="pl ${pos} ${st.turn===id?'turn':''} ${p.left?'out':''}" data-seat="${esc(id)}"><div class="who">${avHTML(p)}<span class="nm">${esc(p.name)}${mate?' <span class="mt">compañero</span>':''}</span>${bTag(st,id)}${st.turn===id&&st.cfg.tt?'<i class="tb"></i>':''}</div><div class="backs ${showCards?'open':''}">${cards}</div>${showCards?'<span class="mt">Sus cartas</span>':''}</div>`;
+}
+function bSortHand(h,T){
+  if(sortMode==='libre'){const base=manual.key===handKey()?manual.order.filter(c=>h.includes(c)):[];return[...base,...h.filter(c=>!base.includes(c))]}
+  return[...h].sort((a,b)=>(suitOf(a)===T)-(suitOf(b)===T)||SUITS.indexOf(suitOf(a))-SUITS.indexOf(suitOf(b))||bStr(a)-bStr(b));
+}
+function renderBGame(v,hold){
+  const st=mesa,cf=st.cfg,mine=st.order.includes(me)&&st.hands&&st.hands[me]&&!st.players[me].left;
+  const myTurn=!hold&&st.status==='jugando'&&st.turn===me;
+  const i0=st.order.indexOf(me);
+  let bottom=null,others;
+  if(i0>=0)others=[...st.order.slice(i0+1),...st.order.slice(0,i0)];
+  else{bottom=st.order[0];others=st.order.slice(1)}
+  const D={1:[0,1,0],2:[1,0,1],3:[1,1,1],4:[1,2,1],5:[1,3,1]}[others.length]||[0,others.length,0];
+  const L=others.slice(0,D[0]),Tp=others.slice(D[0],D[0]+D[1]),R=others.slice(D[0]+D[1]);
+  const lastPhase=!st.deck.length&&!st.trump;
+  const mates=lastPhase?bMate(st):[];
+  const seat=(id,pos)=>bSeatHTML(st,id,pos,mates.includes(id));
+  const T=st.trumpSuit;
+  // centro: baza
+  const showLast=hold&&st.lastTrick;
+  const trick=showLast?st.lastTrick.cards:st.trick;
+  const wi=trick.length?(showLast?trick.findIndex(x=>x.id===st.lastTrick.winner):bWinIdx(trick,T)):-1;
+  const tslots=trick.map((x,i)=>`<div class="tslot ${i===wi?'win':''}" data-slot="${esc(x.id)}">${cardHTML(x.c)}<span>${esc(x.id===me?'Tú':pname(st,x.id))}</span></div>`).join('');
+  let msg;
+  if(showLast){const w=st.lastTrick.winner;msg=`<strong class="${w===me?'me':''}">${w===me?'Te llevas':esc(pname(st,w))+' se lleva'} la baza</strong>${st.lastTrick.pts?'+'+st.lastTrick.pts+' puntos':'Sin puntos'}`}
+  else if(myTurn)msg=`<strong class="me">Te toca <span data-tleft></span></strong>${trick.length?'Juega una carta.':'Sales tú: juega una carta.'}`;
+  else msg=`<strong>Turno de ${esc(pname(st,st.turn))}</strong>${trick.length?'Está eligiendo carta.':'Sale a jugar.'}`;
+  const deck=st.deck.length||st.trump?`<div class="pile deck bdeck"><div class="dstack">${st.trump?cardHTML(st.trump,'trump'):''}${st.deck.length?backHTML():''}</div><span>Mazo · ${st.deck.length+(st.trump?1:0)}</span></div>`:'<div class="pile"><div class="card" style="opacity:.12"></div><span>Sin mazo</span></div>';
+  let h=barHTML()+`<div class="table brisca ${others.length>=4?'many':''}">`;
+  h+=`<div class="side top">${Tp.map(id=>seat(id,'top')).join('')}</div><div class="side left">${L.map(id=>seat(id,'left')).join('')}</div><div class="side right">${R.map(id=>seat(id,'right')).join('')}</div>`;
+  h+=`<div class="center"><div class="bcenter">${deck}<div class="trickarea"><div class="trick">${tslots||'<span class="mute small">Aquí se juegan las cartas de la baza</span>'}</div></div></div>
+    <div class="cmsg">${msg}<span class="tip"><br>Triunfo: ${SUITN[T]}${lastPhase&&mates.length?' · ves las cartas de tu compañero':''}</span></div></div>`;
+  if(mine){
+    const hand=bSortHand(st.hands[me],T);if(sel&&!hand.includes(sel))sel=null;
+    const p=st.players[me];
+    const sortH=`<div class="sortby"><div class="seg">${[['jugadas','Palo'],['libre','Libre']].map(([k,t])=>`<button data-act="orden" data-v="${k}" aria-pressed="${(sortMode==='libre')===(k==='libre')}">${t}</button>`).join('')}</div></div>`;
+    h+=`<div class="mine ${myTurn?'turn':''}" data-seat="${esc(me)}"><div class="mhead"><div class="who">${avHTML(p)}<span class="nm">Tú</span>${bTag(st,me)}${myTurn&&cf.tt?'<i class="tb"></i>':''}</div>${sortH}</div>
+    <div class="hand bhand">${hand.map(c=>cardHTML(c,(suitOf(c)===T?'tr ':'')+(sel===c?'sel':''),hold?'':`tabindex="0" role="button" data-act="sel" aria-pressed="${sel===c}"`)).join('')}</div>`;
+    if(myTurn){
+      const ex=bCanExch(st,me);
+      h+=`<div class="mfoot"><p class="hint">${sel?'Toca otra vez la carta o pulsa «Jugar».':'Elige una carta.'}</p><div class="acts">${ex?`<button class="btn out" data-act="bcambiar">Cambiar el ${rankOf(ex)} por el triunfo</button>`:''}<button class="btn pri" data-act="bjugar" ${sel?'':'disabled'}>Jugar carta</button></div></div>`;
+    }else h+=`<p class="hint mute">Borde dorado: cartas de triunfo.<span class="tip"> Arrastra las cartas para ordenarlas.</span></p>`;
+    h+='</div>';
+  }else if(bottom)h+=seat(bottom,'bottom');
+  h+='</div>'+bMarcHTML(st);
+  v.innerHTML=h;
+}
+function bMarcHTML(st){
+  if(!showMarc)return'';
+  const teams=bTeams(st);
+  return`<div class="ov" data-act="cerrar-marc"><div class="panel" data-stop><div class="row" style="justify-content:space-between"><h3 style="margin:0">Marcador</h3><button class="btn out" data-act="cerrar-marc">Cerrar</button></div>
+  <div class="scroll"><table><thead><tr><th>${st.cfg.bmode==='par'?'Pareja':'Jugador'}</th>${(st.history||[]).map(x=>`<th>M${x.r}</th>`).join('')}<th>Manos</th></tr></thead><tbody>${teams.map(t=>`<tr><td>${esc(bTeamName(st,t))}</td>${(st.history||[]).map(x=>`<td>${x.pts[t]}${x.w===t?' ✓':''}</td>`).join('')}<td><b>${st.teamWins[t]||0}</b></td></tr>`).join('')}</tbody></table></div>
+  <p class="mute small">${esc(cfgText(st.cfg))}. Gana la mano quien suma más puntos (más de 60 si son dos bandos).</p>
+  <h3 style="margin:16px 0 8px">Últimas jugadas</h3><ul class="log">${[...(st.log||[])].reverse().map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>`;
+}
+function renderBResult(v){
+  const st=mesa,r=st.result,fin=st.status==='fin',teams=bTeams(st);
+  let title,sub;
+  if(fin){title='Partida terminada';sub=st.winTeam==null?'Sin ganador':('Gana '+esc(bTeamName(st,st.winTeam)))}
+  else{title=`Mano ${st.round} terminada`;sub=r&&r.winner!=null?'Gana '+esc(bTeamName(st,r.winner))+' con '+r.pts[r.winner]+' puntos':'Empate a '+(r?Math.max(...teams.map(t=>r.pts[t])):0)+' puntos'}
+  const rows=teams.map(t=>{
+    const ids=st.order.filter(id=>bTeam(st,id)===t),mineT=ids.includes(me);
+    const won=(st.won&&st.won[t])||[];
+    const best=[...won].filter(c=>bPts(c)).sort((a,b)=>bPts(b)-bPts(a));
+    return`<div class="r"><div class="nm">${esc(st.cfg.bmode==='par'?'Pareja '+TEAMN[t]:pname(st,ids[0]))}${mineT?'<small>Tú'+(ids.length>1?' y '+esc(ids.filter(x=>x!==me).map(x=>pname(st,x)).join(', ')):'')+'</small>':ids.length>1?`<small class="out" style="color:var(--mute)">${esc(ids.map(x=>pname(st,x)).join(' y '))}</small>`:''}</div>
+    <div class="mano"><div class="g">${best.map(c=>cardHTML(c,'m')).join('')||'<span class="mute small">Sin cartas con puntos</span>'}</div></div>
+    <div class="d ${r&&r.winner===t?'neg':''}">${r?r.pts[t]:0}</div><div class="tt"><b>${st.teamWins[t]||0}</b><small>${r?(r.tricks[t]||0)+' bazas':''}</small></div></div>`;
+  }).join('');
+  const dealer=nextActive(st,st.dealer);
+  let btns;
+  if(fin)btns=`<button class="btn out" data-act="inicio">Volver al inicio</button>${st.local||st.host===me?'<button class="btn pri" data-act="revancha">Revancha</button>':''}`;
+  else{
+    const imIn=st.players[me]&&!st.players[me].left;
+    const canNext=imIn&&(st.local||me===st.host||me===dealer);
+    btns=(imIn?'<button class="btn out" data-act="abandonar">Abandonar</button>':'<button class="btn out" data-act="inicio">Salir</button>')+(canNext?'<button class="btn pri" data-act="siguiente">Siguiente mano</button>':`<button class="btn pri" disabled>Esperando a ${esc(pname(st,dealer))}</button>`);
+  }
+  v.innerHTML=bMarcHTML(st)+`<div class="rhead"><div><h1>${title}</h1><p>${sub}</p></div><span class="mute" style="font-size:18px">A ${st.cfg.bwin} mano${st.cfg.bwin>1?'s':''}</span></div>
+  <div class="rt bres"><div class="h"><span>${st.cfg.bmode==='par'?'Pareja':'Jugador'}</span><span>Cartas con puntos ganadas</span><span class="ta">Puntos</span><span class="ta">Manos</span></div>${rows}</div>
+  <p class="rnote">As 11 · Tres 10 · Rey 4 · Caballo 3 · Sota 2. Hay 120 puntos en total.</p>
+  <div class="rbtn">${btns}</div>`;
+}
+function bMoveOf(a,b){
+  if(!a||!b||!isBr(a)||!isBr(b)||a.round!==b.round||a.status!=='jugando'||!a.trick||!b.hands)return null;
+  const an=a.trick.length,bn=b.trick.length;
+  if(bn===an+1)return{t:'bplay',id:b.trick[bn-1].id,card:b.trick[bn-1].c,full:false};
+  if(an>0&&bn===0&&b.lastTrick&&(!a.lastTrick||b.lastTrick.n!==a.lastTrick.n)){const x=b.lastTrick.cards[b.lastTrick.cards.length-1];return{t:'bplay',id:x.id,card:x.c,full:true}}
+  return null;
+}
+function bAnimate(m,b4){
+  const from=m.id===me?(b4.hand[m.card]||b4.seats[me]):b4.seats[m.id];
+  const dest=[...document.querySelectorAll('.tslot')].find(e=>e.dataset.slot===m.id);
+  if(dest)fly(cardHTML(m.card),from,dest.querySelector('.card'));
+}
+
 document.addEventListener('click',e=>{
   if(!e.target.closest('.namerow')&&!$('avs').classList.contains('hide')){$('avs').classList.add('hide');$('avbtn').setAttribute('aria-expanded','false')}
   if(Date.now()-dragEnd<350&&e.target.closest('.hand')){e.preventDefault();return}
@@ -908,8 +1194,8 @@ function act(a,t){
     case'cerrar-marc':showMarc=false;return renderMesa();
     case'invitar':{
       const url=location.href.split('#')[0]+'#mesa-'+code;
-      if(navigator.share)navigator.share({title:'Chinchón',text:'¿Echamos un chinchón? Mesa '+code,url}).catch(()=>{});
-      else if(navigator.clipboard)navigator.clipboard.writeText('¿Echamos un chinchón? Entra en mi mesa '+code+': '+url).then(()=>toast('Enlace copiado. Pégalo en vuestro grupo.'),()=>toast(url));
+      if(navigator.share)navigator.share({title:isBr(mesa)?'Brisca':'Chinchón',text:(isBr(mesa)?'¿Echamos una brisca?':'¿Echamos un chinchón?')+' Mesa '+code,url}).catch(()=>{});
+      else if(navigator.clipboard)navigator.clipboard.writeText((isBr(mesa)?'¿Echamos una brisca?':'¿Echamos un chinchón?')+' Entra en mi mesa '+code+': '+url).then(()=>toast('Enlace copiado. Pégalo en vuestro grupo.'),()=>toast(url));
       else toast(url);
       return}
     case'sentarse':
@@ -919,24 +1205,31 @@ function act(a,t){
     case'empezar':return save(st=>{
       if(st.host!==me||st.status!=='espera')return null;
       const ss=seats.slice(0,st.cfg.max);if(ss.length<2)return null;
-      st.order=ss.map(s=>s.id);st.players={};st.cfg.decks=decksFor(ss.length,st.cfg.jok);
+      if(isBr(st)&&st.cfg.bmode==='par'&&ss.length!==st.cfg.max)return null;
+      st.order=ss.map(s=>s.id);st.players={};
       for(const s of ss)st.players[s.id]={name:String(s.name||'Jugador').slice(0,16),av:+s.av||0,score:0,out:false};
       st.history=[];st.round=0;st.dealer=null;st.log=[];
+      if(isBr(st)){st.cfg.max=ss.length;bAssignTeams(st);return bDeal(st)}
+      st.cfg.decks=decksFor(ss.length,st.cfg.jok);
       return deal(st);
     });
     case'revancha':return save(st=>{
       if(!(st.local||st.host===me)||st.status!=='fin')return null;
       for(const id of st.order){st.players[id].score=0;st.players[id].out=false;delete st.players[id].left}
       st.history=[];st.round=0;st.winner=null;st.log=[];addLog(st,'Empieza la revancha.');
+      if(isBr(st)){st.winTeam=null;bAssignTeams(st);return bDeal(st)}
       return deal(st);
     });
     case'terminar':return save(st=>(st.local||st.host===me)?endGame(st):null);
-    case'siguiente':return save(st=>st.status==='fin_mano'?deal(st):null);
+    case'siguiente':return save(st=>st.status==='fin_mano'?(isBr(st)?bDeal(st):deal(st)):null);
+    case'bjugar':{const c=sel;sel=null;return save(st=>bPlay(st,me,c))}
+    case'bcambiar':return save(st=>bExchange(st,me));
     case'abandonar':
       if(mesa&&mesa.local){store.set('partida',null);return inicio()}
-      return save(st=>abandon(st,me)).then(inicio);
+      return save(st=>isBr(st)?bAbandon(st,me):abandon(st,me)).then(inicio);
     case'robar':sel=null;return save(st=>drawCard(st,me,t.dataset.from));
-    case'sel':sel=sel===t.dataset.c?null:t.dataset.c;return renderMesa();
+    case'sel':if(isBr(mesa)&&sel===t.dataset.c&&mesa.turn===me&&mesa.status==='jugando'){const c=sel;sel=null;return save(st=>bPlay(st,me,c))}
+      sel=sel===t.dataset.c?null:t.dataset.c;return renderMesa();
     case'orden':{
       if(t.dataset.v==='libre'&&manual.key!==handKey()){const cur=[...document.querySelectorAll('.hand .card[data-c]')].map(e=>e.dataset.c);manual={key:handKey(),order:cur};store.set('manual',manual)}
       sortMode=t.dataset.v;store.set('orden',sortMode);return renderMesa()}
@@ -952,7 +1245,7 @@ setInterval(()=>{
   const total=st.cfg.tt*1000,left=total-(Date.now()-st.turnStart),f=Math.max(0,Math.min(1,left/total));
   document.querySelectorAll('.tb').forEach(b=>{b.style.transform=`scaleX(${f})`;b.classList.toggle('low',left<10000)});
   document.querySelectorAll('[data-tleft]').forEach(e=>e.textContent='· '+Math.max(0,Math.ceil(left/1000))+' s');
-  if(left>0||drag)return;
+  if(left>0||drag||holdUntil>Date.now())return;
   const key=(code||'local')+':'+st.round+':'+st.turn+':'+st.turnStart;
   if(enforced===key)return;
   let mine=st.turn===me;
@@ -962,7 +1255,7 @@ setInterval(()=>{
   }
   if(!mine||(busy&&!st.local))return;
   enforced=key;sel=null;
-  save(s=>s.turn===st.turn&&s.turnStart===st.turnStart?timeoutMove(s,s.turn):null,true);
+  save(s=>s.turn===st.turn&&s.turnStart===st.turnStart?(isBr(s)?bTimeout(s,s.turn):timeoutMove(s,s.turn)):null,true);
 },250);
 me=store.get('id',null);if(!me){me='u'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);store.set('id',me)}
 renderProfile();renderCfg();renderSeguir();show('inicio');
