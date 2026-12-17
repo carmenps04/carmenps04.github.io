@@ -1,4 +1,4 @@
-# Chinchón, brisca, hundir la flota y respuestas raras
+# Chinchón, brisca, hundir la flota y MOON
 
 Juegos para jugar con amigos desde el móvil o el ordenador, contra la máquina u online con un enlace a la mesa. Cada jugador elige nombre y emoji; hay chat en las partidas online y tiempo límite por turno (opcional).
 
@@ -8,6 +8,6 @@ Juegos para jugar con amigos desde el móvil o el ordenador, contra la máquina 
 
 **Hundir la flota** (tocado y hundido), en tableros de 10 × 10: 1 contra 1, todos contra todos (3 o 4) o por equipos (2 contra 2, 3 contra 3). Cada jugador coloca su flota y en su turno dispara a una casilla de un rival; gana el equipo que hunde todas las flotas contrarias. Flota española (1 barco de 4, 2 de 3, 3 de 2 y 4 de 1, sin tocarse) o clásica (5, 4, 3, 3 y 2). Se elige si se repite el disparo al hundir, al tocar o nunca.
 
-**Respuestas raras**: 7 preguntas abiertas («Di algo que tenga cola») con 25, 40 o 60 segundos cada una; gana la respuesta que menos gente diría. Cada respuesta de la lista vale de 10 m (típica) a 100 m (rarísima), con +25 m si nadie más de la mesa la dice. Las respuestas que no están en la lista las vota la mesa y, si se aceptan, valen 100 m. Hay una misión del día (las mismas preguntas para todos, cambian a las 9:00) y partidas con preguntas al azar. Inspirado en el juego MOON · One in a Moon; las preguntas y respuestas son propias.
+**MOON**: 7 preguntas abiertas («Di algo que tenga cola») con 25, 40 o 60 segundos cada una; gana la respuesta que menos gente diría. Cada respuesta de la lista vale de 10 m (típica) a 100 m (rarísima), con +25 m si nadie más de la mesa la dice. Las respuestas que no están en la lista las vota la mesa y, si se aceptan, valen 100 m. Hay una misión del día (las mismas preguntas para todos, cambian a las 9:00) y partidas con preguntas al azar. Versión no oficial para jugar con amigos, inspirada en MOON · One in a Moon (oneinamoon.com); las preguntas y respuestas son propias.
 
 Las partidas se guardan en Firebase (Cloud Firestore).

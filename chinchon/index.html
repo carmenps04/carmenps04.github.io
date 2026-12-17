@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chinchón, brisca, hundir la flota y respuestas raras</title>
-<meta name="description" content="Juegos con amigos: chinchón (de 2 a 8 jugadores) y brisca (individual o por parejas) con baraja española, hundir la flota (tocado y hundido, de 1 contra 1 a 3 contra 3) y respuestas raras (preguntas abiertas en las que gana la respuesta que menos gente diría), contra la máquina u online con amigos, cada uno desde su móvil. Se elige nombre, avatar, rivales y reglas; la página reparte, controla los turnos con tiempo límite, tiene chat y muestra cada ronda en una tabla. Mesa de tapete verde con cartas ilustradas de oros, copas, espadas y bastos.">
+<title>Chinchón, brisca, hundir la flota y MOON</title>
+<meta name="description" content="Juegos con amigos: chinchón (de 2 a 8 jugadores) y brisca (individual o por parejas) con baraja española, hundir la flota (tocado y hundido, de 1 contra 1 a 3 contra 3) y MOON (preguntas abiertas en las que gana la respuesta que menos gente diría), contra la máquina u online con amigos, cada uno desde su móvil. Se elige nombre, avatar, rivales y reglas; la página reparte, controla los turnos con tiempo límite, tiene chat y muestra cada ronda en una tabla. Mesa de tapete verde con cartas ilustradas de oros, copas, espadas y bastos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
@@ -1138,7 +1138,7 @@ function rrAbandon(st,id){
 const WEB=true;
 const AVS=['🦊','🐸','🐼','🐯','🦁','🐨','🐙','🦄','🐵','🐧','🐻','🐱','🐶','🐰','🦉','🐢','🐺'];
 const BOTS=[['Marta',3],['Pablo',10],['Lucía',14],['Javi',8],['Sara',11],['Diego',0],['Elena',5]];
-const CFGO={max:[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7'],[8,'8']],riv:[['maquina','Máquina'],['personas','Personas']],jok:[[false,'Sin'],[true,'Con 2']],lim:[[50,'50'],[100,'100'],[0,'Sin límite']],tt:[[0,'Sin'],[30,'30 s'],[60,'60 s'],[90,'90 s']],game:[['chinchon','Chinchón'],['brisca','Brisca'],['barcos','Barcos'],['raras','Raras']],rmode:[['dia','Misión del día'],['azar','Al azar']],rmax:[],rt:[[25,'25 s'],[40,'40 s'],[60,'60 s']],fmode:[['ind','Individual'],['eq','Equipos']],fmax:[],flota:[['es','Española'],['cl','Clásica']],fext:[['no','No'],['hun','Al hundir'],['toc','Al tocar']],bmode:[['ind','Individual'],['par','Parejas']],bmax:[],bwin:[[1,'1'],[2,'2'],[3,'3']],cie:[[3,'≤ 3'],[5,'≤ 5']]};
+const CFGO={max:[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7'],[8,'8']],riv:[['maquina','Máquina'],['personas','Personas']],jok:[[false,'Sin'],[true,'Con 2']],lim:[[50,'50'],[100,'100'],[0,'Sin límite']],tt:[[0,'Sin'],[30,'30 s'],[60,'60 s'],[90,'90 s']],game:[['chinchon','Chinchón'],['brisca','Brisca'],['barcos','Barcos'],['raras','MOON']],rmode:[['dia','Misión del día'],['azar','Al azar']],rmax:[],rt:[[25,'25 s'],[40,'40 s'],[60,'60 s']],fmode:[['ind','Individual'],['eq','Equipos']],fmax:[],flota:[['es','Española'],['cl','Clásica']],fext:[['no','No'],['hun','Al hundir'],['toc','Al tocar']],bmode:[['ind','Individual'],['par','Parejas']],bmax:[],bwin:[[1,'1'],[2,'2'],[3,'3']],cie:[[3,'≤ 3'],[5,'≤ 5']]};
 const PIPS={1:[[25,37,30]],2:[[25,22,15],[25,52,15]],3:[[25,19,13],[25,36,13],[25,53,13]],4:[[15.5,22,13],[34.5,22,13],[15.5,52,13],[34.5,52,13]],6:[[15.5,19,12],[34.5,19,12],[15.5,36,12],[34.5,36,12],[15.5,53,12],[34.5,53,12]],9:[[13,21,11],[25,21,11],[37,21,11],[13,37,11],[25,37,11],[37,37,11],[13,53,11],[25,53,11],[37,53,11]]};
 PIPS[5]=[...PIPS[4],[25,37,13]];PIPS[7]=[...PIPS[6],[25,27.5,11]];PIPS[8]=[...PIPS[6],[25,27.5,11],[25,44.5,11]];
 const HOLD={10:[22.4,18,9],11:[21,7.6,8.5],12:[4.2,23.6,8]};
@@ -1193,20 +1193,20 @@ function renderCfg(){
   if(!CFGO.rmax.some(([v])=>v===cfg.rmax))cfg.rmax=CFGO.rmax[0][0];
   const br=cfg.game==='brisca',bc=cfg.game==='barcos',rr=cfg.game==='raras';
   document.querySelectorAll('.g-ch').forEach(e=>e.classList.toggle('hide',br||bc||rr));document.querySelectorAll('.g-rr').forEach(e=>e.classList.toggle('hide',!rr));document.querySelectorAll('.g-tt').forEach(e=>e.classList.toggle('hide',rr));document.querySelectorAll('.g-br').forEach(e=>e.classList.toggle('hide',!br));document.querySelectorAll('.g-bc').forEach(e=>e.classList.toggle('hide',!bc));
-  $('htitle').textContent=rr?'Respuestas raras':br?'Brisca':bc?'Hundir la flota':'Chinchón';$('hsub').textContent=rr?'7 preguntas · gana la respuesta que menos gente diría':br?'Baraja española · individual o por parejas':bc?'Tocado y hundido · de 1 contra 1 a 3 contra 3':'Baraja española · de 2 a 8 jugadores';
+  $('htitle').textContent=rr?'MOON':br?'Brisca':bc?'Hundir la flota':'Chinchón';$('hsub').textContent=rr?'7 preguntas · gana la respuesta que menos gente diría':br?'Baraja española · individual o por parejas':bc?'Tocado y hundido · de 1 contra 1 a 3 contra 3':'Baraja española · de 2 a 8 jugadores';
   const fk=rr?'rr':bc?'bc':'cartas';if($('fan').dataset.k!==fk){$('fan').dataset.k=fk;$('fan').innerHTML=rr?rrDeco():bc?bcDeco():fanCards()}
   for(const k in CFGO)$('c-'+k).innerHTML=CFGO[k].map(([v,t])=>`<button type="button" data-cfg="${k}" data-v="${v}" aria-pressed="${cfg[k]===v}">${t}</button>`).join('');
   const n=$('nota');
   if(cfg.riv==='personas'&&!db){n.textContent='Jugar con personas necesita conexión con el servidor de partidas, que no está disponible ahora.';$('b-empezar').disabled=true}
   else if(rr){const pd=store.get('rrdia',{}),hoy=rrDayNum(),jugada=cfg.rmode==='dia'&&cfg.riv==='maquina'&&pd.d===hoy;
-    n.textContent=jugada?'Ya has jugado la misión de hoy ('+pd.m+' m). La siguiente sale mañana a las 9:00; mientras, puedes jugar con preguntas al azar.':(cfg.rmode==='dia'?'Misión '+hoy+': las mismas 7 preguntas para todos hoy; cambian cada día a las 9:00. ':'7 preguntas al azar. ')+'Cada respuesta suma de 10 m (típica) a 100 m (rarísima)'+(cfg.riv==='personas'||cfg.rmax>1?'; +25 m si nadie más de la mesa la dice.':'.');
+    n.textContent=jugada?'Ya has jugado la misión de hoy ('+pd.m+' m). La siguiente sale mañana a las 9:00; mientras, puedes jugar con preguntas al azar.':(cfg.rmode==='dia'?'Misión '+hoy+': las mismas 7 preguntas para todos hoy; cambian cada día a las 9:00. ':'7 preguntas al azar. ')+'Cada respuesta suma de 10 m (típica) a 100 m (rarísima)'+(cfg.riv==='personas'||cfg.rmax>1?'; +25 m si nadie más de la mesa la dice.':'.')+' Versión no oficial para jugar con amigos, inspirada en MOON · One in a Moon.';
     $('b-empezar').disabled=jugada}
   else if(bc){n.textContent=(cfg.fmode==='eq'?'Equipos por orden de llegada: '+(cfg.fmax===6?'1.º, 3.º y 5.º contra 2.º, 4.º y 6.º':'1.º y 3.º contra 2.º y 4.º')+'. ':cfg.fmax>2?'Todos contra todos: gana la última flota a flote. ':'')+(cfg.flota==='es'?'Flota española: 1 barco de 4, 2 de 3, 3 de 2 y 4 de 1, sin tocarse.':'Flota clásica: barcos de 5, 4, 3, 3 y 2; pueden tocarse.');$('b-empezar').disabled=false}
   else if(br){n.textContent=(cfg.bmode==='par'?'Los compañeros se sientan enfrente. ':'')+(cfg.riv==='personas'?'Se crea una mesa y tus amigos entran con el enlace o desde «Unirse a una partida».':'');$('b-empezar').disabled=false}
   else{const d=decksFor(cfg.max,cfg.jok);n.textContent=(d===2?'Se juega con 2 barajas ('+(cfg.jok?'100':'96')+' cartas). ':'')+(cfg.riv==='personas'?'Se crea una mesa y tus amigos entran con el enlace o desde «Unirse a una partida».':'');$('b-empezar').disabled=false}
 }
 const limText=c=>c.lim?'límite '+c.lim:'sin límite';
-function cfgText(c){if(c.game==='raras')return`Respuestas raras · ${c.rmode==='dia'?'misión del día':'preguntas al azar'} · ${c.rt} s por pregunta`;if(c.game==='barcos')return`Hundir la flota · ${c.fmode==='eq'?(c.max/2)+' contra '+(c.max/2):c.max===2?'1 contra 1':c.max+' jugadores, todos contra todos'} · flota ${c.flota==='cl'?'clásica (5 barcos)':'española (10 barcos)'} · repite disparo ${BCEXT[c.fext]||'al hundir'}${c.tt?' · '+c.tt+' s por turno':''}`;if(c.game==='brisca')return`Brisca · ${c.bmode==='par'?'por parejas':'individual'} · ${c.max} jugadores · a ${c.bwin} mano${c.bwin>1?'s':''}${c.tt?' · '+c.tt+' s por turno':''}`;const d=c.decks||decksFor(c.max,c.jok);return`Chinchón · ${c.max} jugadores · ${d===2?'2 barajas':'1 baraja'} · ${c.jok?'con comodines':'sin comodines'} · ${limText(c)} · cerrar con ≤ ${c.cie}${c.tt?' · '+c.tt+' s por turno':''}`}
+function cfgText(c){if(c.game==='raras')return`MOON · ${c.rmode==='dia'?'misión del día':'preguntas al azar'} · ${c.rt} s por pregunta`;if(c.game==='barcos')return`Hundir la flota · ${c.fmode==='eq'?(c.max/2)+' contra '+(c.max/2):c.max===2?'1 contra 1':c.max+' jugadores, todos contra todos'} · flota ${c.flota==='cl'?'clásica (5 barcos)':'española (10 barcos)'} · repite disparo ${BCEXT[c.fext]||'al hundir'}${c.tt?' · '+c.tt+' s por turno':''}`;if(c.game==='brisca')return`Brisca · ${c.bmode==='par'?'por parejas':'individual'} · ${c.max} jugadores · a ${c.bwin} mano${c.bwin>1?'s':''}${c.tt?' · '+c.tt+' s por turno':''}`;const d=c.decks||decksFor(c.max,c.jok);return`Chinchón · ${c.max} jugadores · ${d===2?'2 barajas':'1 baraja'} · ${c.jok?'con comodines':'sin comodines'} · ${limText(c)} · cerrar con ≤ ${c.cie}${c.tt?' · '+c.tt+' s por turno':''}`}
 $('nombre').addEventListener('input',()=>{profile.name=$('nombre').value.trim().slice(0,16);store.set('perfil',profile)});
 
 function show(v){$('v-inicio').classList.toggle('hide',v!=='inicio');$('v-mesa').classList.toggle('hide',v!=='mesa');window.scrollTo(0,0)}
@@ -1388,7 +1388,7 @@ async function save(mut,quiet){
 function barHTML(){
   const st=mesa&&!mesa.missing?mesa:null;
   const t=st&&st.local?'Contra la máquina':'Mesa '+esc(code||'');
-  const sub=st&&st.round?(isRr(st)?`<span>Respuestas raras · ${st.dia?'misión '+st.dia:'al azar'}</span>`:isBc(st)?`<span>Hundir la flota · ronda ${st.round}</span>`:isBr(st)?`<span>Brisca · mano ${st.round} · triunfo ${SUITN[st.trumpSuit]||''}</span>`:`<span>Ronda ${st.round} · ${limText(st.cfg)}</span>`):'';
+  const sub=st&&st.round?(isRr(st)?`<span>MOON · ${st.dia?'misión '+st.dia:'al azar'}</span>`:isBc(st)?`<span>Hundir la flota · ronda ${st.round}</span>`:isBr(st)?`<span>Brisca · mano ${st.round} · triunfo ${SUITN[st.trumpSuit]||''}</span>`:`<span>Ronda ${st.round} · ${limText(st.cfg)}</span>`):'';
   const mk=st&&st.order&&st.order.length&&st.status!=='espera'?'<button class="btn out" data-act="marcador">Marcador</button>':'';
   const ch=st&&!st.local&&code&&db?`<button class="btn out" data-act="chat">Chat${unread?`<span class="badge">${unread}</span>`:''}</button>`:'';
   const jn=st&&canLateJoin(st)?'<button class="btn pri" data-act="sentarse">Unirme a la partida</button>':st&&iAmPending(st)?'<span class="pend">Entras en la próxima ronda</span><button class="btn out" data-act="levantarse">Cancelar</button>':'';
@@ -2065,7 +2065,7 @@ function rrMarcHTML(st){
 function rrShare(){
   const st=mesa;if(!st||!st.players[me])return;
   const row=st.qs.map((q,k)=>{const r=st.res[k]&&st.res[k][me];const l=r&&r.lv?(r.pend?5:r.lv):0;return['⬛','🟦','🟩','🟨','🟧','🟪'][l]}).join('');
-  const txt=`Respuestas raras · misión ${st.dia}\n${row} ${st.players[me].score||0} m de 700\n${WEB?location.origin+location.pathname:''}`.trim();
+  const txt=`MOON · misión ${st.dia}\n${row} ${st.players[me].score||0} m de 700\n${WEB?location.origin+location.pathname:''}`.trim();
   if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Resultado copiado.'),()=>toast(txt));else toast(txt);
 }
 document.addEventListener('submit',e=>{if(e.target&&e.target.id==='rrform'){e.preventDefault();rrSubmit($('rrin').value)}});
@@ -2136,7 +2136,7 @@ function act(a,t){
     case'cerrar-marc':showMarc=false;return renderMesa();
     case'invitar':{
       const url=location.href.split('#')[0]+'#mesa-'+code;
-      const gt=isRr(mesa)?'Respuestas raras':isBc(mesa)?'Hundir la flota':isBr(mesa)?'Brisca':'Chinchón',q=isRr(mesa)?'¿Jugamos a Respuestas raras?':isBc(mesa)?'¿Echamos una partida a hundir la flota?':isBr(mesa)?'¿Echamos una brisca?':'¿Echamos un chinchón?';
+      const gt=isRr(mesa)?'MOON':isBc(mesa)?'Hundir la flota':isBr(mesa)?'Brisca':'Chinchón',q=isRr(mesa)?'¿Jugamos a MOON?':isBc(mesa)?'¿Echamos una partida a hundir la flota?':isBr(mesa)?'¿Echamos una brisca?':'¿Echamos un chinchón?';
       if(navigator.share)navigator.share({title:gt,text:q+' Mesa '+code,url}).catch(()=>{});
       else if(navigator.clipboard)navigator.clipboard.writeText(q+' Entra en mi mesa '+code+': '+url).then(()=>toast('Enlace copiado. Pégalo en vuestro grupo.'),()=>toast(url));
       else toast(url);
