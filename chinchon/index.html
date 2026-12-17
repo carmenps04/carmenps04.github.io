@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chinchón, brisca y hundir la flota</title>
-<meta name="description" content="Juegos con amigos: chinchón (de 2 a 8 jugadores) y brisca (individual o por parejas) con baraja española, y hundir la flota (tocado y hundido, de 1 contra 1 a 3 contra 3), contra la máquina u online con amigos, cada uno desde su móvil. Se elige nombre, avatar, rivales y reglas; la página reparte, controla los turnos con tiempo límite, tiene chat y muestra cada ronda en una tabla. Mesa de tapete verde con cartas ilustradas de oros, copas, espadas y bastos.">
+<title>Chinchón, brisca, hundir la flota y respuestas raras</title>
+<meta name="description" content="Juegos con amigos: chinchón (de 2 a 8 jugadores) y brisca (individual o por parejas) con baraja española, hundir la flota (tocado y hundido, de 1 contra 1 a 3 contra 3) y respuestas raras (preguntas abiertas en las que gana la respuesta que menos gente diría), contra la máquina u online con amigos, cada uno desde su móvil. Se elige nombre, avatar, rivales y reglas; la página reparte, controla los turnos con tiempo límite, tiene chat y muestra cada ronda en una tabla. Mesa de tapete verde con cartas ilustradas de oros, copas, espadas y bastos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
@@ -83,6 +83,10 @@ label,.lb{display:block;color:var(--mute);font-size:17px;margin:26px 0 10px}
         <div><span class="lb">Modalidad</span><div class="seg" id="c-bmode"></div></div>
         <div><span class="lb">Jugadores</span><div class="seg" id="c-bmax"></div></div>
       </div>
+      <div class="two g-rr">
+        <div><span class="lb">Preguntas</span><div class="seg" id="c-rmode"></div></div>
+        <div><span class="lb">Jugadores</span><div class="seg" id="c-rmax"></div></div>
+      </div>
       <div class="two g-bc">
         <div><span class="lb">Modalidad</span><div class="seg" id="c-fmode"></div></div>
         <div><span class="lb">Jugadores</span><div class="seg" id="c-fmax"></div></div>
@@ -92,13 +96,14 @@ label,.lb{display:block;color:var(--mute);font-size:17px;margin:26px 0 10px}
         <div class="g-ch"><span class="lb">Comodines</span><div class="seg" id="c-jok"></div></div>
         <div class="g-br"><span class="lb">Manos para ganar</span><div class="seg" id="c-bwin"></div></div>
         <div class="g-bc"><span class="lb">Flota</span><div class="seg" id="c-flota"></div></div>
+        <div class="g-rr"><span class="lb">Tiempo por pregunta</span><div class="seg" id="c-rt"></div></div>
       </div>
       <div class="two g-ch">
         <div><span class="lb">Límite de puntos</span><div class="seg" id="c-lim"></div></div>
         <div><span class="lb">Cerrar con</span><div class="seg" id="c-cie"></div></div>
       </div>
       <div class="g-bc"><span class="lb">Repite disparo</span><div class="seg" id="c-fext"></div></div>
-      <span class="lb">Tiempo por turno</span><div class="seg" id="c-tt"></div>
+      <div class="g-tt"><span class="lb">Tiempo por turno</span><div class="seg" id="c-tt"></div></div>
       <button class="btn pri" data-act="nueva" id="b-empezar">Empezar partida</button>
       <p class="mute small" id="nota" style="margin:10px 0 0"></p>
     </div>
@@ -377,6 +382,52 @@ th:first-child,td:first-child{text-align:left}
  .table.barcos .cmsg{font-size:13px}.table.barcos .cmsg strong{font-size:18px}
 }
 .phead .seg button{padding:0 11px}
+.table.raras{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 30%,#2b2655 0%,#1c1940 55%,#120f26 100%)!important;border-color:#4d4688!important;overflow:auto}
+.rr-card{width:min(640px,100%);background:rgba(10,8,24,.6);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:clamp(16px,3vh,28px) clamp(16px,3vw,32px);display:flex;flex-direction:column;gap:12px;color:#f1effa}
+.rr-card.wide{width:min(760px,100%)}
+.rr-card.fin{margin:0 auto 16px;width:min(860px,100%);background:#17142f}
+.rr-top{display:flex;justify-content:space-between;gap:10px;color:#cdc7f2;font-size:14px;font-weight:600}
+.rr-tt{font-variant-numeric:tabular-nums}
+.rr-time{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.rr-time i{display:block;height:100%;background:#a6f0c8;transform-origin:left;transition:transform .25s linear}
+.rr-time i.low{background:#ff8a6a}
+.rr-q{font-size:clamp(24px,4.4vh,38px);line-height:1.15;color:#fff}
+.rr-q.sm{font-size:clamp(20px,3vh,26px)}
+.rr-ex{margin:-6px 0 0;color:#bdb6e6;font-size:16px}
+.rr-form{display:flex;gap:8px}
+.rr-form input{flex:1;min-width:0;font:500 18px Inter,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:#0d0b1d;color:#fff}
+.rr-form input:focus{outline:2px solid #a6f0c8;outline-offset:1px}
+.rr-msg{min-height:1.3em;margin:0;color:#ffb8a6;font-size:14px}
+.rr-alt{display:flex;gap:8px;flex-wrap:wrap}
+.rr-wait{color:#cdc7f2;margin:6px 0}.rr-wait.big{font-size:22px;font-weight:600;color:#fff}
+.rr-mine{font-size:20px;color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}.rr-mine small{flex-basis:100%;color:#bdb6e6;font-size:13px}
+.lvb{display:inline-block;padding:3px 10px;border-radius:999px;font:700 13px/1.3 Inter,sans-serif;color:#15122a;font-style:normal;white-space:nowrap}
+.lvb.l0{background:#5a5570;color:#eee}.lvb.l1{background:#8fb6d9}.lvb.l2{background:#8fd9b6}.lvb.l3{background:#f2e27a}.lvb.l4{background:#f5a86a}.lvb.l5{background:#d6a1ff}
+.rr-pl{display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:center;max-width:760px}
+.rr-p{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:rgba(10,8,24,.65);border:1px solid rgba(255,255,255,.18);font-size:14px;color:#e6e3f7}
+.rr-p .av{width:26px;height:26px;font-size:15px}.rr-p em{font-style:normal;color:#bdb6e6}.rr-p i{font-style:normal;color:#8d88aa}.rr-p.ok i{color:#a6f0c8}
+.rr-rows{display:flex;flex-direction:column;gap:8px}
+.rr-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05)}
+.rr-row.me{background:rgba(166,240,200,.1)}
+.rr-row .av{flex:none}
+.rr-row .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.rr-row .nm span{color:#e6e3f7;overflow-wrap:anywhere}
+.rr-row .pts{font:700 18px "Space Grotesk",Inter,sans-serif;text-align:right;white-space:nowrap}.rr-row .pts small{display:block;font:500 12px Inter,sans-serif;color:#a6f0c8}
+.rr-row.fin .pts small{color:#bdb6e6}
+.rr-row .pos{width:18px;color:#bdb6e6;font-weight:700;text-align:center}
+.rr-vote{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:#cdc7f2}.rr-vote .btn{min-height:32px;padding:0 12px}
+.rr-rare{color:#dccaff;font-size:14px;margin:0}
+.rr-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rr-note{margin:0}
+.chips{display:flex;gap:3px;flex-wrap:wrap}.chips i{width:32px;height:22px;border-radius:5px;display:grid;place-items:center;font:700 11px/1 Inter,sans-serif;color:#15122a;font-style:normal;background:#3d3956}
+.chips i.l1{background:#8fb6d9}.chips i.l2{background:#8fd9b6}.chips i.l3{background:#f2e27a}.chips i.l4{background:#f5a86a}.chips i.l5{background:#d6a1ff}.chips i.l0{color:#bdb6e6}
+.moon{height:4px;background:rgba(255,255,255,.12);border-radius:2px;max-width:260px}.moon i{display:block;height:100%;background:#d6a1ff;border-radius:2px}
+.ov .rr-row{background:rgba(255,255,255,.04)}
+.rr-row .nm .lvb{color:#15122a;margin-left:4px}.rr-row .nm .lvb.l0{color:#eee}
+.rr-deco{display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:18px;background:#1c1940;border:1px solid #4d4688;transform:rotate(-3deg);max-width:310px;margin:14px 0 0 12px;box-shadow:0 24px 40px rgba(0,0,0,.45)}
+.rr-deco b{font:600 21px/1.2 "Space Grotesk",Inter,sans-serif;color:#fff}.rr-deco span{display:flex;flex-wrap:wrap;gap:6px}
+.phead h2{font-size:24px}.phead .seg button{padding:0 8px;font-size:13px}
+@media(max-width:760px){.table.raras{justify-content:flex-start;padding:10px 8px!important}.rr-card{padding:14px;gap:10px}.rr-q{font-size:24px}.rr-form input{font-size:16px}.chips i{width:26px}.rr-deco{margin:10px auto 0}}
 </style>
 <main id="v-mesa" class="wrap hide"></main>
 
@@ -915,12 +966,179 @@ function bcTimeout(st,id){
   addLog(st,'Se acabó el tiempo de '+pname(st,id)+': disparo al azar.');
   return bcShoot(st,id,t,pick(free));
 }
+/* ---------- RESPUESTAS RARAS: banco de preguntas ---------- */
+const RRB=[["Di una fruta de color amarillo","como el plátano","plátano/banana;limón;piña|melón;mango;pomelo|níspero;membrillo;manzana golden/manzana amarilla;pera;melocotón;nectarina;uva|carambola;maracuyá/fruta de la pasión;papaya;caqui/kaki/palosanto;albaricoque;kumquat;limón amarillo;pomelo amarillo;ciruela amarilla|pitahaya amarilla;mirabel/ciruela mirabel;cidra;bergamota;tamarillo/tomate de árbol;physalis/alquequenje/uchuva;guayaba;durián;lúcuma;mangostán amarillo;babaco;feijoa;naranjilla"],
+["Di un animal que tenga rayas","como la cebra","cebra;tigre|abeja;avispa;gato atigrado/gato;mapache;serpiente;pez|mofeta/zorrillo;tejón;ardilla listada;pez payaso;okapi;cebra de montaña;pez ángel;anfibio;salamandra|lémur;pez león;serpiente coral;numbat;bongo;kudú;hiena rayada;tiburón tigre;rata canguro;potro;chinche|tilacino/tigre de tasmania;quagga;pez cirujano;jabalí rayón/rayón;oruga;escarabajo de la patata;jineta;cangrejo violinista;mariposa cebra;garrapata"],
+["Di algo que se pueda inflar","como un globo","globo;rueda/neumático|colchoneta/colchón hinchable;pelota/balón;flotador;neumático de bici|castillo hinchable;barca hinchable/bote;manguitos;piscina hinchable;mejilla/moflete;pecho;tripa;balsa|airbag;chaleco salvavidas;dirigible/zepelín;precio/precios;ego;pez globo;vejiga;pez erizo;muñeca hinchable;arco hinchable|cifras;currículum;estadísticas;sapo;pulmón/pulmones;burbuja;planeta;mito;leyenda;barriga;paracaídas"],
+["Di algo que tenga teclas","como un piano","piano;teclado;ordenador|móvil/teléfono;calculadora;máquina de escribir|acordeón;órgano;mando/mando a distancia;portátil;sintetizador;tablet;caja de ritmos|cajero/cajero automático;caja registradora;telefonillo/portero automático;microondas;clarinete;melódica;tablero;videoconsola;fotocopiadora|clavicordio;clave/clavecín;celesta;telégrafo;linotipia;saxofón;caja fuerte;piano de juguete;máquina de coser;teléfono fijo;cerradura electrónica"],
+["Di un deporte que se juegue con pelota","como el fútbol","fútbol;baloncesto;tenis|voleibol/voley;balonmano;pádel;golf|béisbol;rugby;ping pong/tenis de mesa;waterpolo;squash;softball;fútbol sala|críquet;fútbol americano;hockey;frontón/pelota vasca;polo;bádminton;bossaball;pelota a mano;hockey sobre hielo;netball|pelota mano;lacrosse;sepak takraw;jai alai/cesta punta;korfball;bolos;petanca;billar;beisbol cubano;bola criolla;tchoukball;rounders;kickball;calcio florentino"],
+["Di algo que tenga agujeros","como un queso","queso;colador|esponja;donut/dónut;botón;flauta;red;camiseta de rejilla|zapatillas/cordones;cinturón;calcetín;pendientes/oreja;galleta;embudo;tabla de surf;persiana;cerradura|regadera;salero;rallador;nariz;agujero negro;cedazo;encaje;cerámica;pan de molde;malla;tejado;rejilla|bolera/bolos;golf;corcho;chicharrón;espumadera;trombón;teléfono de disco;pizza;tela metálica;criba;grifo;ducha;matrioska"],
+["Di algo que se guarde en la nevera","como la leche","leche;yogur;huevos|queso;mantequilla;fruta;verdura;agua fría;zumo|jamón/embutido;agua;cerveza;salsa/kétchup/mayonesa;sobras;vino blanco;gazpacho;hielo;fiambre|medicamentos/insulina;pescado;carne;tortilla;natillas;flan;pasteles;tarta;chocolate;sushi;mermelada|pintalabios;pilas;cremas;harina;café;vacunas;masa madre;semillas;cartuchos de tinta;flores;perfume;esmalte de uñas;anillo;velas"],
+["Di un instrumento musical de cuerda","como la guitarra","guitarra;violín|arpa;bajo;violonchelo/chelo;piano|ukelele;contrabajo;viola;banjo;mandolina;guitarra eléctrica|laúd;bandurria;sitar;lira;cítara;charango;guitarra española;guitarrico;timple;requinto|balalaica;koto;zanfona;vihuela;salterio;erhu;shamisen;bouzouki;arpa paraguaya;viola de gamba;tiorba;cuatro venezolano;tres cubano;kantele;guzheng"],
+["Di algo que tenga alas","como un pájaro","pájaro/ave;avión;mariposa|ángel;mosca;murciélago;abeja|mosquito;libélula;dragón;gallina;hada;cucaracha;pato;paloma|helicóptero;cometa;pegaso;edificio;nariz;mariquita;pingüino;águila;loro;hormiga reina|sillón orejero;tampón/compresa;pez volador;ardilla voladora;cupido;arce;ánade;equipo;partido;molino;hélice;gaviota;mosca de la fruta"],
+["Di una profesión que use bata","como el médico","médico;enfermero/enfermera;científico|farmacéutico;dentista;veterinario|químico;cocinero;peluquero;biólogo;investigador|carnicero;pescadero;profesor;pintor;forense;óptico;fontanero;artista;cirujano|barbero;relojero;ceramista;embalsamador;alquimista;anestesista;radiólogo;matrona;tatuador;laboratorista;técnico de rayos;boticario"],
+["Di algo que sea redondo","como una pelota","pelota/balón;rueda;sol|luna;moneda;reloj;plato|pizza;galleta;anillo;cd/disco;naranja;botón;rueda de bici;pandero|tierra/planeta;donut;volante;canica;ojo;queso;tornillo;mesa camilla;caramelo;ojo de buey;tapa|tambor;diana;lenteja;pandereta;ruleta;hostia;tortilla;medalla;pozo;huevo frito;ensaimada;rotonda;bola de billar;yo-yo/yoyo"],
+["Di algo que pique","como la guindilla","guindilla;mosquito;chile/picante|pimienta;ortiga;abeja;avispa|wasabi;tabasco;mostaza;rábano;pulga;medusa;chili;ajo crudo|lana;jersey;herida;ajo;jengibre;sarna;sol;garrapata;picor;comezón;tos|piedra pómez;mosca;anzuelo;etiqueta;barba;cebolla;varicela;pez;picaporte;cactus;nopal;sarpullido;nieve"],
+["Di algo que se rompa con facilidad","como un vaso","vaso/cristal;huevo;copa|plato;espejo;hoja;galleta|corazón;pantalla;hielo;uña;taza;cáscara de huevo;galleta maría|promesa;silencio;hueso;cáscara;bombilla;jarrón;bombón;regla;rama seca;lazo|tiza;costilla;récord;amistad;lápiz;mina;burbuja;telaraña;azulejo;teja;cerámica;castillo de naipes;cristal de bohemia;hielo fino"],
+["Di algo que haya en una playa","como la arena","arena;agua/mar;sombrilla|toalla;sol;conchas;olas|chiringuito;socorrista;cubo/pala;bañista;rocas;algas;piedras;arena mojada|medusa;cangrejo;faro;chanclas;castillo de arena;gaviota;bote;barca;surfista;tabla de surf|hamaca;nevera;crema solar;bandera;caseta;espigón;tumbona;cometa;toalla de playa;pelota de playa;vendedor;red de voley;pedalo;lancha;sirena"],
+["Di un color","como el rojo","rojo;azul;verde|amarillo;negro;blanco;rosa|naranja;morado;gris;marrón;azul marino;verde oliva|turquesa;violeta;beige;granate;fucsia;lila;celeste;crema;dorado;plateado|magenta;cian;ocre;bermellón;añil;carmesí;caqui;burdeos;salmón;mostaza;esmeralda;lavanda;coral;terracota;menta;malva;índigo;ámbar;aguamarina"],
+["Di algo que tenga dientes","como un tiburón","tiburón;persona;cocodrilo|perro;peine;sierra;león;cepillo|cremallera;tenedor;engranaje;caballo;tijera;castillo|ratón;hipopótamo;llave;sello;ajo;piraña;vampiro;muela;rueda dentada;tren cremallera|cuchillo;rastrillo;lobo;caracol;tiranosaurio;castor;morsa;ajo puerro;ballena;tiburón blanco;barracuda"],
+["Di algo que se pueda pelar","como una naranja","naranja;plátano;patata|manzana;mandarina;cebolla;huevo;pomelo;mango|zanahoria;ajo;kiwi;gamba;pera;piña;aguacate;cebolleta;limón|pepino;pierna;cable;melocotón;castaña;lápiz;plátano macho;espárragos;cigala;langostino;cangrejo|piel;quemadura;pegatina;espárrago;rama;nariz;pipas;gambas;naranja amarga;nuez;almendra;pistacho;nísperos"],
+["Di algo que se lleve en la cabeza","como un gorro","gorro;sombrero;gorra|casco;pelo;diadema;gafas|corona;pañuelo;peluca;turbante;velo;mascarilla;flequillo;pinza|boina;cinta;auriculares;tiara;horquilla;kipá;sombrero de paja;gorro de lana|mitra;chapela;birrete;capucha;sombrero de copa;fez;tocado;pamela;moño;capirote;montera;tricornio;yelmo;gorro de cocinero"],
+["Di un animal que viva en el mar","como el delfín","delfín;tiburón;pez|ballena;pulpo;medusa|estrella de mar;foca;tortuga;cangrejo;calamar;gamba|langosta;caballito de mar;orca;sepia;mejillón;erizo;almeja;ostra;lenguado;merluza;bacalao|manta raya/raya;morena;narval;dugongo;pez espada;nautilo;anémona;percebe;caracola;coral;cachalote;pez luna;pez payaso;atún"],
+["Di algo que tenga ruedas","como un coche","coche;bicicleta;moto|camión;autobús;patinete;tren|silla de ruedas;carrito;monopatín;maleta;avión;carrito de la compra;triciclo;bici|carretilla;cochecito;tractor;patines;silla de oficina;furgoneta;caravana;remolque;grúa|noria;molino;carroza;cañón;ruleta;gato hidráulico;skate;cama de hospital;carretilla elevadora;tren de aterrizaje;cama;mesa auxiliar;patín;cortacésped"],
+["Di algo que sea frío","como el hielo","hielo;nieve;nevera|helado;polo;invierno;agua|granizado;congelador;viento;cerveza;lluvia;frigorífico;escarcha|iglú;metal;glaciar;cadáver;pie;gazpacho;granizo;ventisca;polo norte;antártida|mármol;sandía;espejo;persona;mirada;estatua;menta;témpano;yogur;cubito;congelado;agua de mar;helado de limón;baldosa;suelo;Plutón"],
+["Di algo que tenga cola","como un perro","perro;gato;caballo|ratón;pez;cometa;mono|vestido de novia;avión;cola de caballo/coleta;lagartija;cerdo;ardilla;zorro;dinosaurio|fila;piano de cola;pegamento;dragón;estrella fugaz;lagarto;tiburón;castor|chaqué;frac;renacuajo;lince;sirena;rata;escorpión;ballena;pavo real;mono araña;puma;canguro;topo;tejón"],
+["Di algo que huela bien","como una flor","flor;perfume;colonia|pan;rosa;café;jabón|lavanda;vainilla;canela;limpio;bebé;pan recién hecho;hierba|chocolate;galleta;tierra mojada;jazmín;incienso;bizcocho;naranja;fresas;mar|azahar;hierbabuena;romero;libro nuevo;coche nuevo;suavizante;eucalipto;churros;regaliz;sándalo;manzanilla;albahaca;tierra;tomatera"],
+["Di algo que tenga botones","como una camisa","camisa;mando/mando a distancia;chaqueta|pantalón;abrigo;ascensor;teléfono|teclado;microondas;lavadora;calculadora;consola;bata|sofá;cojín;acordeón;camioneta;radio;semáforo;pantalón vaquero;falda;gabardina|chaleco;polo;pijama;cardigan;gramola;cámara;ratón;cafetera;botonera;control;máquina tragaperras;mando de la tele;cuadro eléctrico;almohada"],
+["Di algo que se pueda doblar","como la ropa","ropa;papel;servilleta|toalla;sábana;mapa;camiseta|rodilla;brazo;codo;carta;silla plegable;folio;manta|esquina;película/doblaje;calle;campanas;sobre;cartón;colchón;tienda de campaña;brazos;piernas|alambre;cuchara;pajita;billete;origami;rodillas;articulación;vela;carta de amor;espalda;tenedor;espinazo;mantel"],
+["Di algo que se pueda abrir","como una puerta","puerta;ventana;caja|libro;regalo;botella;boca|cajón;lata;paraguas;ojos;nevera;carta;lata de refresco|sobre;cuenta;tienda;mano;mente;grifo;frigorífico;tarro;cofre|corazón;herida;compás;almeja;flor;telón;paracaídas;mejillón;baúl;ostra;boca de riego;ojal;piña"],
+["Di un animal que tenga cuernos","como el toro","toro;vaca;ciervo|cabra;rinoceronte;carnero;reno|búfalo;antílope;alce;bisonte;cabra montés;gacela|unicornio;caracol;jirafa;íbice;muflón;ñu;buey|triceratops;escarabajo rinoceronte;kudú;yak;órix;camaleón de Jackson;diablo;narval;cabra enana;saiga;gamuza;rebeco;nilgó;markhor;oryx"],
+["Di algo que haya en un baño","como el váter","váter/inodoro;ducha;lavabo|bañera;espejo;toalla;cepillo de dientes|papel higiénico;jabón;champú;pasta de dientes;secador;cepillo;peine|bidé;alfombrilla;escobilla;báscula;cortina;alfombra;estantería;espejo de aumento|mampara;grifo;albornoz;tapón;sales de baño;revistero;ambientador;botiquín;maquinilla;perfume;crema;colonia;esponja;toallero;pastilla de jabón"],
+["Di algo que se haga en Navidad","como cenar en familia","cenar;regalos/regalar;poner el árbol/árbol|cantar villancicos;comer turrón;belén;uvas|lotería;felicitar;decorar;ver la cabalgata;brindar;envolver regalos|escribir la carta;comer polvorones;ir a misa/misa del gallo;matanza;amigo invisible;mazapán;besugo;encender luces;villancicos|cocinar cordero;hacer roscón;tió;gordo;hacer la compra;quemar el tronco;caga tió;villancico;comprar lotería;cena de empresa;dulce;cotillón;pavo;bacalao"],
+["Di algo que se pueda pinchar","como una rueda","rueda/neumático;globo;aceituna|dedo;tortilla;canción/música;vacuna|patata;carne;chorizo;teléfono;disco;ojo;brazo;rueda de bici|tapa;pincho;burbuja;cojín;queso;pie;neumático de coche;dedo gordo|alfiler;bocadillo;ampolla;tronco;pinchadiscos;pizarra de corcho;corcho;erizo;vinilo;gamba;aceite;tortilla de patatas;fruta;embutido"],
+["Di un país de América","como México","méxico;argentina;estados unidos/eeuu|brasil;colombia;canadá;perú;chile|cuba;venezuela;uruguay;ecuador;bolivia;Puerto Rico|paraguay;guatemala;costa rica;panamá;república dominicana;honduras|surinam;guyana;belice;barbados;granada;bahamas;trinidad y tobago;haití;dominica;jamaica;el salvador;nicaragua;Guyana francesa;San Vicente y las Granadinas;Antigua y Barbuda;Santa Lucía;San Cristóbal y Nieves"],
+["Di algo que tenga escamas","como un pez","pez;serpiente;dragón|lagarto;cocodrilo;lagartija;dinosaurio|sirena;tortuga;pangolín;pescado;iguana;cola de sirena;pescadilla;sardina|piña;mariposa;piel seca;caspa;armadura;merluza;trucha;salmón;dragón de komodo;armadillo|alcachofa;pino;cono;gecko;camaleón;caimán;piña tropical;tejado;pino piñonero;anchoa;besugo;rodaballo"],
+["Di algo que dé miedo","como una araña","araña;fantasma;oscuridad|monstruo;serpiente;payaso;muerte|tormenta;altura;película de terror;bruja;ladrón;payasos|dentista;silencio;soledad;examen;tiburón;cucarachas|cucaracha;vacío;agujas;muñeca;cementerio;hospital;ruido;futuro;espejo;abandono;fracaso;exámenes;túnel;bosque"],
+["Di algo que se pueda soplar","como una vela","vela;globo;trompeta|flauta;velas de cumpleaños;diente de león;silbato;caldo;viento|sopa;nariz;herida;pompas;polvo;aire;humo;cerillas|vidrio;matasuegras;dado;pelusa;fuego;fuelle;harmónica;tuba;trombón;clarinete|armónica;saxofón;dardo;cerbatana;gaita;tubo;ocarina;caracola;cuerno;castañuelas;caña;didgeridoo"],
+["Di una comida típica de España","como la paella","paella;tortilla de patatas/tortilla;jamón|gazpacho;cocido;croquetas;churros;pulpo|salmorejo;fabada;pulpo a la gallega;patatas bravas;pisto;pescaíto frito;bocadillo de calamares;cachopo;torrijas;arroz negro|calamares;migas;gachas;callos;crema catalana;cochinillo;lentejas;sopa castellana;rabo de toro;pescado frito;fideuá|lacón;botillo;michirones;pipirrana;ajoblanco;porra;escalivada;zarangollo;mojo picón;papas arrugadas;mojete;remojón;caldereta;olla gitana;huevos rotos"],
+["Di algo que tenga hojas","como un árbol","árbol;libro;planta|flor;lechuga;cuaderno;arbusto;repollo|calendario;periódico;agenda;col;libreta;acelgas;albahaca|cuchillo;espinaca;tijeras;puerta;té;carta;tabaco;página|ventana;hojaldre;expediente;biombo;sierra;navaja;cebolla;hoja de ruta;bambú;palmera;lirio;geranio;hojarasca"],
+["Di algo que vaya en una mochila","como un libro","libro;estuche;cuaderno|agua;bocadillo;móvil;llaves;libro de texto|cartera;ropa;ordenador;paraguas;toalla;chaqueta;merienda|gafas;cargador;linterna;tupper;neceser;botiquín;cámara;tablet;botas;gorra|saco de dormir;brújula;mapa;navaja;cantimplora;tienda;crema solar;cuerda;chubasquero;silbato;mechero;pasaporte;ticket"],
+["Di algo que tenga números","como un reloj","reloj;calendario;teléfono|calculadora;dado;dni;billete;móvil|matrícula;regla;camiseta;moneda;mando;tarjeta;números de la suerte|ascensor;termómetro;bascula;portal;cartas;libro;mapa|lotería;sudoku;velocímetro;metro;tablero;dorsal;ruleta;cronómetro;cuentakilómetros;contador;cajero;contador de la luz"],
+["Di algo que se pueda freír","como un huevo","huevo;patatas;pescado|croquetas;carne;churros;pollo;huevo frito|calamares;tortilla;empanadilla;bacon;pimiento;pescaíto;gambas;tempura|berenjena;flores de calabacín;torrijas;chorizo;queso;alitas;nuggets;rabas|plátano;leche frita;pestiños;buñuelos;rosquillas;pan;chicharrones;sesos;queso frito;aceitunas;garbanzos;cebolla;manzana"],
+["Di un animal que no sea un mamífero","como el águila","pez;serpiente;águila|cocodrilo;tortuga;pájaro;rana;gallina|araña;hormiga;mosca;lagarto;tiburón;loro;salmón;sapo|pulpo;medusa;caracol;cangrejo;pingüino;avestruz;caimán;camaleón;lagartija|ornitorrinco;salamandra;axolote;nautilo;escarabajo;calamar gigante;anfisbena;ciempiés;tortuga marina;dragón de komodo;lombriz;mosquito;abeja reina"],
+["Di algo que tenga llaves","como una casa","casa;coche;puerta|cofre;candado;moto;taquilla|cajón;armario;caja fuerte;oficina;maletín;casa rural;nave|fontanero;piano;partitura;cárcel;corazón;caja de herramientas;buzón|reloj;kárate;judo;llavero;cerradura;diario;castillo;cuarto;escuela;secreto;baúl"],
+["Di algo que se pueda colgar","como un cuadro","cuadro;ropa;teléfono|abrigo;chaqueta;lámpara;calendario|espejo;toalla;jamón;foto;bolso;percha;móvil;mochila|columpio;hamaca;cortina;guirnalda;estudios;cesta;planta;quesos;gorro|vídeo;cartel;llaves;bandera;lienzo;persona;título;cuelga;banderín;cuadro de honor;lazo"],
+["Di algo que esté en el cielo","como una nube","nube;sol;luna|estrella;pájaro;avión;arcoíris;estrella fugaz|planeta;cometa;helicóptero;satélite;globo;nubes;lluvia|rayo;relámpago;meteorito;aurora;galaxia;águila;globo aerostático|dios;ángel;niebla;dron;paracaidista;ovni;constelación;Venus;halcón;golondrina;Júpiter"],
+["Di algo que tenga muchas patas","como un ciempiés","ciempiés;araña;milpiés|pulpo;cangrejo;hormiga;insecto|calamar;escorpión;mesa;cucaracha;langosta|oruga;gamba;cochinilla;centollo;medusa;bogavante;nécora|mueble;tarántula;silla;caballo;dinosaurio;estrella de mar;garrapata;krill;cien pies;tijereta;opilión"],
+["Di algo que sea dulce","como el azúcar","azúcar;miel;chocolate|caramelo;tarta;fruta;helado|galleta;bizcocho;flan;gominola;mermelada;pastel;bombón|algodón de azúcar;turrón;churros;donut;batido;natillas;arroz con leche;gofre|voz;persona;beso;sueño;agua;vino;dulce de leche;polvorón;membrillo;dátil;higo;uva pasa;melaza;sirope;cacao"],
+["Di algo que se pueda lanzar","como una pelota","pelota/balón;piedra;dardo|moneda;frisbi;dado;flecha|cohete;bomba;producto;disco;jabalina;bola|anzuelo;red;bola de nieve;tarta;órdago;pelota de tenis|campaña;libro;álbum;satélite;indirecta;canción;martillo;boomerang/bumerán;arpón;proyectil;gol"],
+["Di algo que tenga tapa","como una botella","botella;olla;caja|bote;tarro;váter;libro|cazuela;bolígrafo;lata;tupper;sartén;cacerola|piano;baúl;pozo;cofre;rodilla;tupperware;tetera|bar;cubo de basura;alcantarilla;ataúd;tapa de cerveza;tortilla;pasta;bote de pintura;termo;cantimplora;caja de música;tapa de váter"],
+["Di algo que se use para escribir","como un bolígrafo","bolígrafo/boli;lápiz;teclado|rotulador;tiza;ordenador;pluma|móvil;subrayador;ceras;máquina de escribir|pincel;dedo;pizarra;papel;palo;estilográfica;carboncillo|carbón;pintalabios;pluma estilográfica;plumín;lapicero;estilete;tinta;punzón;pizarra blanca"],
+["Di un oficio que se haga de noche","como el vigilante","vigilante/guardia de seguridad;camarero;médico de guardia|taxista;panadero;policía;enfermero|portero de discoteca;dj;barrendero;bombero|astrónomo;sereno;camionero;locutor de radio;repartidor|farero;croupier;actor;fotógrafo;cuidador;reponedor;guardia civil;médico de urgencias;enfermera de noche;locutor;cartero nocturno"],
+["Di algo que esté en una cocina","como una sartén","sartén;nevera;horno|olla;microondas;fregadero;cuchillo;cuchara|vitrocerámica;mesa;tenedor;cazo;lavavajillas;colador;cacerola|batidora;tostadora;cafetera;campana;especias;tabla de cortar;fuegos;exprimidor|mortero;rodillo;escurridor;delantal;trapo;salero;espumadera;rallador;embudo;olla exprés;wok;freidora;sandwichera"],
+["Di algo que sea transparente","como el cristal","cristal;agua;vidrio|plástico;ventana;gafas;botella|hielo;aire;celo;film;bolsa|medusa;burbuja;fantasma;lágrima;diamante|lente;papel de cebolla;gel;gelatina;cuarzo;metacrilato;pecera;lupa;alma"],
+["Di algo que se pueda contar","como un chiste","chiste;historia/cuento;dinero|ovejas;números;secreto;votos|calorías;pasos;días;estrellas;mentira|segundos;latidos;anécdota;puntos;personas|granos de arena;cartas;sílabas;versos;goles;pelotas;bajas;pétalos"],
+["Di algo que tenga cuello","como una jirafa","jirafa;persona;camisa|botella;jersey;cisne;caballo|camiseta;guitarra;útero;pie;avestruz|pulóver;flamenco;llama;dinosaurio;jarrón|cuello de botella;violín;hueso;diplodocus;cántaro;camello;polo;vestido"],
+["Di algo que salga en verano","como el sol","sol;calor;mosquitos|helado;playa;piscina;vacaciones|sandía;melón;gazpacho;chancletas;bañador|cigarras;tormenta;moreno;golondrina;feria;chanclas|sudor;verbena;ola de calor;medusas;fiestas del pueblo;luciérnagas;tomates;higos"],
+["Di algo que tenga ojos","como una persona","persona;gato;perro|pez;pájaro;muñeca;araña|patata;huracán;aguja;mosca;cerradura|caracol;tormenta;pulpo;peluche;cámara|queso;pavo real;cola de pavo real;mariposa;caldo;ventana;nudo;aceituna"],
+["Di algo que se pueda ganar","como un premio","premio;partido;dinero|lotería;concurso;medalla;copa|carrera;apuesta;elecciones;guerra;juego|tiempo;peso;confianza;experiencia;batalla|cariño;respeto;oposición;pleito;fama;amigos;kilos;jornal"]];
+/* ---------- RESPUESTAS RARAS: reglas ---------- */
+const RRN=7,RRPTS=[0,10,30,60,85,100],RRLV=['','Típica','Normal','Curiosa','Rara','Rarísima'],RRBONUS=25,RRPRE=3000,RRREV=45000,RRREVOK=12000;
+const isRr=st=>!!(st&&st.cfg&&st.cfg.game==='raras');
+function rrNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().replace(/^(el|la|los|las|un|una|unos|unas|lo|al) /,'')}
+function rrStem(n){return n.length>4?n.replace(/(es|s)$/,''):n}
+const RRIX=[];
+function rrIndex(q){
+  if(RRIX[q])return RRIX[q];
+  const m=new Map();
+  RRB[q][2].split('|').forEach((g,i)=>g.split(';').forEach(e=>{
+    const forms=e.split('/').map(x=>x.trim()).filter(Boolean);if(!forms.length)return;
+    const v={lv:i+1,c:forms[0]};
+    for(const f of forms){const n=rrNorm(f);for(const k of[n,rrStem(n)])if(k&&!m.has(k))m.set(k,v)}
+  }));
+  return RRIX[q]=m;
+}
+function rrLev(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  let p=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){
+    const c=[i];let lo=i;
+    for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));lo=Math.min(lo,c[j])}
+    if(lo>max)return max+1;p=c;
+  }
+  return p[b.length];
+}
+/* ¿está la respuesta en la lista? Admite tildes, artículos, plurales y erratas pequeñas */
+function rrMatch(q,text){
+  const n=rrNorm(text);if(n.length<2)return null;
+  const ix=rrIndex(q);for(const k of[n,rrStem(n),n.replace(/a$/,'o'),n.replace(/as$/,'os'),n.replace(/a$/,'')]){const r=ix.get(k);if(r)return r}
+  const tol=n.length>=9?2:n.length>=5?1:0;if(!tol)return null;
+  let best=null,bd=tol+1;
+  for(const[k,v]of ix){if(k.length<4)continue;const d=rrLev(k,n,tol);if(d<bd||(d===bd&&best&&v.lv<best.lv)){best=v;bd=d}}
+  return bd<=tol?best:null;
+}
+function rrKey(text,m){return m?'L:'+rrNorm(m.c):'U:'+rrStem(rrNorm(text))}
+/* misión del día: cambia a las 9:00 (hora peninsular) */
+const RRDAY0=Date.UTC(2026,11,16);
+function rrMadrid(t){const o={};for(const p of new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t)))o[p.type]=+p.value;return o}
+function rrDayNum(t=Date.now()){const p=rrMadrid(t);let d=Date.UTC(p.year,p.month-1,p.day);if(p.hour<9)d-=864e5;return Math.round((d-RRDAY0)/864e5)+1}
+function rrRng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function rrShuffle(a,rnd){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function rrDayQs(d){const n=RRB.length,cyc=Math.floor((d-1)*RRN/n),perm=rrShuffle([...Array(n).keys()],rrRng(9001+cyc)),o=[];for(let k=0;k<RRN;k++)o.push(perm[((d-1)*RRN+k)%n]);return[...new Set(o)].length===RRN?o:rrShuffle([...Array(n).keys()],rrRng(d)).slice(0,RRN)}
+function rrRandQs(){return rrShuffle([...Array(RRB.length).keys()],Math.random).slice(0,RRN)}
+function rrActive(st){return st.order.filter(id=>!st.players[id].left)}
+function rrHumans(st){return rrActive(st).filter(id=>!st.players[id].bot)}
+function rrSetup(st,azar){
+  st.round=(st.round||0)+1;st.status='jugando';
+  if(azar)st.cfg.rmode='azar';
+  st.dia=st.cfg.rmode==='dia'?rrDayNum():null;
+  st.qs=st.dia?rrDayQs(st.dia):rrRandQs();
+  st.qi=0;st.phase='q';st.qStart=Date.now();st.revStart=null;st.cur={};st.ans={};st.res={};st.votes={};st.bd={};
+  for(const id of st.order){const p=st.players[id];p.score=0;if(p.bot)st.bd[id]=RRPRE+Math.round((3+Math.random()*(st.cfg.rt-6))*1000)}
+  addLog(st,(st.dia?'Misión del día '+st.dia:'Partida con preguntas al azar')+': 7 preguntas.');
+  return st;
+}
+function rrDeadline(st){return st.qStart+RRPRE+st.cfg.rt*1000}
+/* respuesta de la máquina: casi siempre algo típico, a veces algo raro */
+function rrBotAnswer(q){
+  const g=RRB[q][2].split('|'),w=[.36,.3,.18,.11,.05];let r=Math.random(),l=0;while(l<4&&r>w[l]){r-=w[l];l++}
+  while(l>=0&&!g[l])l--;
+  const e=pick(g[l].split(';')).split('/')[0];return{a:e,lv:l+1,k:rrKey(e,{c:e}),t:0};
+}
+function rrPut(st,id,a){if(st.status!=='jugando'||st.phase!=='q'||st.cur[id])return null;st.cur[id]=a;return st}
+/* puntuación de una pregunta: nivel de la lista (o 100 si la mesa la aceptó) + extra si nadie más la dijo */
+function rrScore(st,ans,votes){
+  const ids=st.order.filter(id=>ans[id]),act=rrActive(st),multi=st.order.length>1,res={},cnt={};
+  for(const id of ids){
+    const a=ans[id];let lv=a.lv>0?a.lv:0,vy=0,vn=0;
+    if(a.lv===0){const v=(votes&&votes[id])||{};for(const w in v)if(w!==id&&act.includes(w))v[w]?vy++:vn++;if(vy>=vn)lv=5}
+    res[id]={a:a.a||'',lv,pend:a.lv===0,vy,vn,k:a.k,pts:RRPTS[lv]||0,bonus:0};
+    if(lv>0)cnt[a.k]=(cnt[a.k]||0)+1;
+  }
+  if(multi)for(const id of ids){const r=res[id];if(r.lv>0&&cnt[r.k]===1){r.bonus=RRBONUS;r.pts+=RRBONUS}}
+  return res;
+}
+function rrVotesDone(st,ans,votes){
+  const hum=rrHumans(st);
+  for(const id in ans)if(ans[id].lv===0)for(const w of hum)if(w!==id&&!(votes&&votes[id]&&w in votes[id]))return false;
+  return true;
+}
+/* avanza la partida: de la pregunta a la revisión y de la revisión a la siguiente pregunta */
+function rrStep(st,cur,votes,now,force){
+  if(st.status!=='jugando')return null;
+  if(st.phase==='q'){
+    const act=rrActive(st),all=act.every(id=>cur[id]);
+    if(!all&&now<rrDeadline(st)+(st.local?0:800))return null;
+    const a={};for(const id of act)if(cur[id])a[id]=cur[id];
+    st.ans[st.qi]=a;st.cur={};st.phase='rev';st.revStart=now;
+    return st;
+  }
+  if(st.phase==='rev'){
+    const a=st.ans[st.qi]||{},done=rrVotesDone(st,a,votes);
+    if(!(force&&(done||now>st.revStart+15000))&&!(now>st.revStart+(done?(st.local?30000:RRREVOK):RRREV)))return null;
+    const res=rrScore(st,a,votes);st.res[st.qi]=res;st.votes[st.qi]=votes||{};
+    for(const id in res)st.players[id].score=(st.players[id].score||0)+res[id].pts;
+    st.qi++;
+    if(st.qi>=RRN){st.status='fin';st.phase=null;addLog(st,'Fin de la partida.');return st}
+    st.phase='q';st.qStart=now;st.revStart=null;st.bd={};
+    for(const id of st.order)if(st.players[id].bot)st.bd[id]=RRPRE+Math.round((3+Math.random()*(st.cfg.rt-6))*1000);
+    return st;
+  }
+  return null;
+}
+function rrAbandon(st,id){
+  const p=st.players[id];if(!p||p.left)return null;
+  p.left=true;addLog(st,pname(st,id)+' abandona la partida.');
+  if(st.status==='jugando'&&!rrHumans(st).length){st.status='fin';st.phase=null}
+  return st;
+}
 /*ENDLOGIC*/
 
 const WEB=true;
 const AVS=['🦊','🐸','🐼','🐯','🦁','🐨','🐙','🦄','🐵','🐧','🐻','🐱','🐶','🐰','🦉','🐢','🐺'];
 const BOTS=[['Marta',3],['Pablo',10],['Lucía',14],['Javi',8],['Sara',11],['Diego',0],['Elena',5]];
-const CFGO={max:[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7'],[8,'8']],riv:[['maquina','Máquina'],['personas','Personas']],jok:[[false,'Sin'],[true,'Con 2']],lim:[[50,'50'],[100,'100'],[0,'Sin límite']],tt:[[0,'Sin'],[30,'30 s'],[60,'60 s'],[90,'90 s']],game:[['chinchon','Chinchón'],['brisca','Brisca'],['barcos','Barcos']],fmode:[['ind','Individual'],['eq','Equipos']],fmax:[],flota:[['es','Española'],['cl','Clásica']],fext:[['no','No'],['hun','Al hundir'],['toc','Al tocar']],bmode:[['ind','Individual'],['par','Parejas']],bmax:[],bwin:[[1,'1'],[2,'2'],[3,'3']],cie:[[3,'≤ 3'],[5,'≤ 5']]};
+const CFGO={max:[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7'],[8,'8']],riv:[['maquina','Máquina'],['personas','Personas']],jok:[[false,'Sin'],[true,'Con 2']],lim:[[50,'50'],[100,'100'],[0,'Sin límite']],tt:[[0,'Sin'],[30,'30 s'],[60,'60 s'],[90,'90 s']],game:[['chinchon','Chinchón'],['brisca','Brisca'],['barcos','Barcos'],['raras','Raras']],rmode:[['dia','Misión del día'],['azar','Al azar']],rmax:[],rt:[[25,'25 s'],[40,'40 s'],[60,'60 s']],fmode:[['ind','Individual'],['eq','Equipos']],fmax:[],flota:[['es','Española'],['cl','Clásica']],fext:[['no','No'],['hun','Al hundir'],['toc','Al tocar']],bmode:[['ind','Individual'],['par','Parejas']],bmax:[],bwin:[[1,'1'],[2,'2'],[3,'3']],cie:[[3,'≤ 3'],[5,'≤ 5']]};
 const PIPS={1:[[25,37,30]],2:[[25,22,15],[25,52,15]],3:[[25,19,13],[25,36,13],[25,53,13]],4:[[15.5,22,13],[34.5,22,13],[15.5,52,13],[34.5,52,13]],6:[[15.5,19,12],[34.5,19,12],[15.5,36,12],[34.5,36,12],[15.5,53,12],[34.5,53,12]],9:[[13,21,11],[25,21,11],[37,21,11],[13,37,11],[25,37,11],[37,37,11],[13,53,11],[25,53,11],[37,53,11]]};
 PIPS[5]=[...PIPS[4],[25,37,13]];PIPS[7]=[...PIPS[6],[25,27.5,11]];PIPS[8]=[...PIPS[6],[25,27.5,11],[25,44.5,11]];
 const HOLD={10:[22.4,18,9],11:[21,7.6,8.5],12:[4.2,23.6,8]};
@@ -951,8 +1169,8 @@ function avHTML(p){return`<span class="av">${AVS[p&&p.av]||AVS[0]}</span>`}
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('chinchon:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{v==null?localStorage.removeItem('chinchon:'+k):localStorage.setItem('chinchon:'+k,JSON.stringify(v))}catch(e){}}};
 let profile=store.get('perfil',{name:'',av:Math.floor(Math.random()*AVS.length)});
-let cfg=Object.assign({max:3,riv:'maquina',jok:false,lim:100,cie:5,tt:60,game:'chinchon',bmode:'ind',bmax:2,bwin:2,fmode:'ind',fmax:2,flota:'es',fext:'hun'},store.get('cfg2',{}));
-for(const[k,v]of Object.entries({game:'chinchon',bmode:'ind',bmax:2,bwin:2,fmode:'ind',fmax:2,flota:'es',fext:'hun'}))if(cfg[k]==null)cfg[k]=v;
+let cfg=Object.assign({max:3,riv:'maquina',jok:false,lim:100,cie:5,tt:60,game:'chinchon',bmode:'ind',bmax:2,bwin:2,fmode:'ind',fmax:2,flota:'es',fext:'hun',rmode:'dia',rmax:1,rt:25},store.get('cfg2',{}));
+for(const[k,v]of Object.entries({game:'chinchon',bmode:'ind',bmax:2,bwin:2,fmode:'ind',fmax:2,flota:'es',fext:'hun',rmode:'dia',rmax:1,rt:25}))if(cfg[k]==null)cfg[k]=v;
 if(cfg.tt==null)cfg.tt=60;
 let sortMode=store.get('orden','jugadas');
 let db=null,me=null,code=null,mesa=null,seats=[],mesas=[],sel=null,busy=false,botT=null;
@@ -971,19 +1189,24 @@ function renderCfg(){
   if(!CFGO.bmax.some(([v])=>v===cfg.bmax))cfg.bmax=CFGO.bmax[0][0];
   CFGO.fmax=cfg.fmode==='eq'?[[4,'2 vs 2'],[6,'3 vs 3']]:[[2,'1 vs 1'],[3,'3'],[4,'4']];
   if(!CFGO.fmax.some(([v])=>v===cfg.fmax))cfg.fmax=CFGO.fmax[0][0];
-  const br=cfg.game==='brisca',bc=cfg.game==='barcos';
-  document.querySelectorAll('.g-ch').forEach(e=>e.classList.toggle('hide',br||bc));document.querySelectorAll('.g-br').forEach(e=>e.classList.toggle('hide',!br));document.querySelectorAll('.g-bc').forEach(e=>e.classList.toggle('hide',!bc));
-  $('htitle').textContent=br?'Brisca':bc?'Hundir la flota':'Chinchón';$('hsub').textContent=br?'Baraja española · individual o por parejas':bc?'Tocado y hundido · de 1 contra 1 a 3 contra 3':'Baraja española · de 2 a 8 jugadores';
-  const fk=bc?'bc':'cartas';if($('fan').dataset.k!==fk){$('fan').dataset.k=fk;$('fan').innerHTML=bc?bcDeco():fanCards()}
+  CFGO.rmax=cfg.riv==='personas'?[[2,'2'],[4,'4'],[6,'6'],[8,'8']]:[[1,'Solo'],[2,'2'],[3,'3'],[4,'4']];
+  if(!CFGO.rmax.some(([v])=>v===cfg.rmax))cfg.rmax=CFGO.rmax[0][0];
+  const br=cfg.game==='brisca',bc=cfg.game==='barcos',rr=cfg.game==='raras';
+  document.querySelectorAll('.g-ch').forEach(e=>e.classList.toggle('hide',br||bc||rr));document.querySelectorAll('.g-rr').forEach(e=>e.classList.toggle('hide',!rr));document.querySelectorAll('.g-tt').forEach(e=>e.classList.toggle('hide',rr));document.querySelectorAll('.g-br').forEach(e=>e.classList.toggle('hide',!br));document.querySelectorAll('.g-bc').forEach(e=>e.classList.toggle('hide',!bc));
+  $('htitle').textContent=rr?'Respuestas raras':br?'Brisca':bc?'Hundir la flota':'Chinchón';$('hsub').textContent=rr?'7 preguntas · gana la respuesta que menos gente diría':br?'Baraja española · individual o por parejas':bc?'Tocado y hundido · de 1 contra 1 a 3 contra 3':'Baraja española · de 2 a 8 jugadores';
+  const fk=rr?'rr':bc?'bc':'cartas';if($('fan').dataset.k!==fk){$('fan').dataset.k=fk;$('fan').innerHTML=rr?rrDeco():bc?bcDeco():fanCards()}
   for(const k in CFGO)$('c-'+k).innerHTML=CFGO[k].map(([v,t])=>`<button type="button" data-cfg="${k}" data-v="${v}" aria-pressed="${cfg[k]===v}">${t}</button>`).join('');
   const n=$('nota');
   if(cfg.riv==='personas'&&!db){n.textContent='Jugar con personas necesita conexión con el servidor de partidas, que no está disponible ahora.';$('b-empezar').disabled=true}
+  else if(rr){const pd=store.get('rrdia',{}),hoy=rrDayNum(),jugada=cfg.rmode==='dia'&&cfg.riv==='maquina'&&pd.d===hoy;
+    n.textContent=jugada?'Ya has jugado la misión de hoy ('+pd.m+' m). La siguiente sale mañana a las 9:00; mientras, puedes jugar con preguntas al azar.':(cfg.rmode==='dia'?'Misión '+hoy+': las mismas 7 preguntas para todos hoy; cambian cada día a las 9:00. ':'7 preguntas al azar. ')+'Cada respuesta suma de 10 m (típica) a 100 m (rarísima)'+(cfg.riv==='personas'||cfg.rmax>1?'; +25 m si nadie más de la mesa la dice.':'.');
+    $('b-empezar').disabled=jugada}
   else if(bc){n.textContent=(cfg.fmode==='eq'?'Equipos por orden de llegada: '+(cfg.fmax===6?'1.º, 3.º y 5.º contra 2.º, 4.º y 6.º':'1.º y 3.º contra 2.º y 4.º')+'. ':cfg.fmax>2?'Todos contra todos: gana la última flota a flote. ':'')+(cfg.flota==='es'?'Flota española: 1 barco de 4, 2 de 3, 3 de 2 y 4 de 1, sin tocarse.':'Flota clásica: barcos de 5, 4, 3, 3 y 2; pueden tocarse.');$('b-empezar').disabled=false}
   else if(br){n.textContent=(cfg.bmode==='par'?'Los compañeros se sientan enfrente. ':'')+(cfg.riv==='personas'?'Se crea una mesa y tus amigos entran con el enlace o desde «Unirse a una partida».':'');$('b-empezar').disabled=false}
   else{const d=decksFor(cfg.max,cfg.jok);n.textContent=(d===2?'Se juega con 2 barajas ('+(cfg.jok?'100':'96')+' cartas). ':'')+(cfg.riv==='personas'?'Se crea una mesa y tus amigos entran con el enlace o desde «Unirse a una partida».':'');$('b-empezar').disabled=false}
 }
 const limText=c=>c.lim?'límite '+c.lim:'sin límite';
-function cfgText(c){if(c.game==='barcos')return`Hundir la flota · ${c.fmode==='eq'?(c.max/2)+' contra '+(c.max/2):c.max===2?'1 contra 1':c.max+' jugadores, todos contra todos'} · flota ${c.flota==='cl'?'clásica (5 barcos)':'española (10 barcos)'} · repite disparo ${BCEXT[c.fext]||'al hundir'}${c.tt?' · '+c.tt+' s por turno':''}`;if(c.game==='brisca')return`Brisca · ${c.bmode==='par'?'por parejas':'individual'} · ${c.max} jugadores · a ${c.bwin} mano${c.bwin>1?'s':''}${c.tt?' · '+c.tt+' s por turno':''}`;const d=c.decks||decksFor(c.max,c.jok);return`Chinchón · ${c.max} jugadores · ${d===2?'2 barajas':'1 baraja'} · ${c.jok?'con comodines':'sin comodines'} · ${limText(c)} · cerrar con ≤ ${c.cie}${c.tt?' · '+c.tt+' s por turno':''}`}
+function cfgText(c){if(c.game==='raras')return`Respuestas raras · ${c.rmode==='dia'?'misión del día':'preguntas al azar'} · ${c.rt} s por pregunta`;if(c.game==='barcos')return`Hundir la flota · ${c.fmode==='eq'?(c.max/2)+' contra '+(c.max/2):c.max===2?'1 contra 1':c.max+' jugadores, todos contra todos'} · flota ${c.flota==='cl'?'clásica (5 barcos)':'española (10 barcos)'} · repite disparo ${BCEXT[c.fext]||'al hundir'}${c.tt?' · '+c.tt+' s por turno':''}`;if(c.game==='brisca')return`Brisca · ${c.bmode==='par'?'por parejas':'individual'} · ${c.max} jugadores · a ${c.bwin} mano${c.bwin>1?'s':''}${c.tt?' · '+c.tt+' s por turno':''}`;const d=c.decks||decksFor(c.max,c.jok);return`Chinchón · ${c.max} jugadores · ${d===2?'2 barajas':'1 baraja'} · ${c.jok?'con comodines':'sin comodines'} · ${limText(c)} · cerrar con ≤ ${c.cie}${c.tt?' · '+c.tt+' s por turno':''}`}
 $('nombre').addEventListener('input',()=>{profile.name=$('nombre').value.trim().slice(0,16);store.set('perfil',profile)});
 
 function show(v){$('v-inicio').classList.toggle('hide',v!=='inicio');$('v-mesa').classList.toggle('hide',v!=='mesa');window.scrollTo(0,0)}
@@ -1007,7 +1230,7 @@ function renderList(){
 }
 
 function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return s}
-function gameCfg(){if(cfg.game==='barcos')return{game:'barcos',fmode:cfg.fmode,max:cfg.fmax,flota:cfg.flota,fext:cfg.fext,tt:cfg.tt};if(cfg.game==='brisca')return{game:'brisca',bmode:cfg.bmode,max:cfg.bmax,bwin:cfg.bwin,tt:cfg.tt};return{game:'chinchon',max:cfg.max,jok:cfg.jok,lim:cfg.lim,cie:cfg.cie,tt:cfg.tt,decks:decksFor(cfg.max,cfg.jok)}}
+function gameCfg(){if(cfg.game==='raras')return{game:'raras',rmode:cfg.rmode,max:cfg.rmax,rt:cfg.rt};if(cfg.game==='barcos')return{game:'barcos',fmode:cfg.fmode,max:cfg.fmax,flota:cfg.flota,fext:cfg.fext,tt:cfg.tt};if(cfg.game==='brisca')return{game:'brisca',bmode:cfg.bmode,max:cfg.bmax,bwin:cfg.bwin,tt:cfg.tt};return{game:'chinchon',max:cfg.max,jok:cfg.jok,lim:cfg.lim,cie:cfg.cie,tt:cfg.tt,decks:decksFor(cfg.max,cfg.jok)}}
 
 function nueva(){
   if(!profile.name){toast('Escribe tu nombre primero.');$('nombre').focus();return}
@@ -1019,11 +1242,11 @@ function startLocal(){
   st.players[me]={name:profile.name,av:profile.av,score:0,out:false};
   const nmax=st.cfg.max;
   for(let i=0;i<nmax-1;i++){const id='bot'+(i+1);st.order.push(id);st.players[id]={name:BOTS[i][0],av:BOTS[i][1],score:0,out:false,bot:true}}
-  shown=null;holdUntil=0;if(isBc(st)){bcAssignTeams(st);mesa=bcSetup(st)}else{if(isBr(st))bAssignTeams(st);mesa=isBr(st)?bDeal(st):deal(st)}code=null;store.set('partida',mesa);
+  shown=null;holdUntil=0;if(isRr(st)){mesa=rrSetup(st)}else if(isBc(st)){bcAssignTeams(st);mesa=bcSetup(st)}else{if(isBr(st))bAssignTeams(st);mesa=isBr(st)?bDeal(st):deal(st)}code=null;store.set('partida',mesa);
   try{location.hash='local'}catch(e){}
   show('mesa');renderMesa();botTick();
 }
-function seguir(){const p=store.get('partida',null);if(!p)return;shown=null;holdUntil=0;mesa=p;code=null;try{location.hash='local'}catch(e){}show('mesa');renderMesa();botTick()}
+function seguir(){const p=store.get('partida',null);if(!p)return;if(isRr(p)&&p.status==='jugando'){if(p.phase==='q'){p.qStart=Date.now();p.cur={}}else p.revStart=Date.now()}shown=null;holdUntil=0;mesa=p;code=null;try{location.hash='local'}catch(e){}show('mesa');renderMesa();botTick()}
 function botTick(){
   clearTimeout(botT);
   if(!mesa||!mesa.local||mesa.status!=='jugando')return;
@@ -1079,7 +1302,7 @@ $('quick').innerHTML=QUICK.map(q=>`<button type="button" data-act="chat-q" data-
 $('cform').addEventListener('submit',e=>{e.preventDefault();const v=$('cin').value;$('cin').value='';sendChat(v)});
 const MAXP=8;
 function pendingSeats(st){return seats.filter(x=>!st.order.includes(x.id))}
-function canLateJoin(st){return!!(st&&!st.local&&!isBr(st)&&!isBc(st)&&code&&(st.status==='jugando'||st.status==='fin_mano')&&st.order&&!st.order.includes(me)&&!seats.some(x=>x.id===me)&&active(st).length+pendingSeats(st).length<MAXP)}
+function canLateJoin(st){return!!(st&&!st.local&&!isBr(st)&&!isBc(st)&&!isRr(st)&&code&&(st.status==='jugando'||st.status==='fin_mano')&&st.order&&!st.order.includes(me)&&!seats.some(x=>x.id===me)&&active(st).length+pendingSeats(st).length<MAXP)}
 function iAmPending(st){return!!(st&&!st.local&&st.order&&!st.order.includes(me)&&seats.some(x=>x.id===me)&&st.status!=='espera')}
 function addLate(st){
   const pend=pendingSeats(st).sort((a,b)=>(a.t||0)-(b.t||0));if(!pend.length)return;
@@ -1165,7 +1388,7 @@ async function save(mut,quiet){
 function barHTML(){
   const st=mesa&&!mesa.missing?mesa:null;
   const t=st&&st.local?'Contra la máquina':'Mesa '+esc(code||'');
-  const sub=st&&st.round?(isBc(st)?`<span>Hundir la flota · ronda ${st.round}</span>`:isBr(st)?`<span>Brisca · mano ${st.round} · triunfo ${SUITN[st.trumpSuit]||''}</span>`:`<span>Ronda ${st.round} · ${limText(st.cfg)}</span>`):'';
+  const sub=st&&st.round?(isRr(st)?`<span>Respuestas raras · ${st.dia?'misión '+st.dia:'al azar'}</span>`:isBc(st)?`<span>Hundir la flota · ronda ${st.round}</span>`:isBr(st)?`<span>Brisca · mano ${st.round} · triunfo ${SUITN[st.trumpSuit]||''}</span>`:`<span>Ronda ${st.round} · ${limText(st.cfg)}</span>`):'';
   const mk=st&&st.order&&st.order.length&&st.status!=='espera'?'<button class="btn out" data-act="marcador">Marcador</button>':'';
   const ch=st&&!st.local&&code&&db?`<button class="btn out" data-act="chat">Chat${unread?`<span class="badge">${unread}</span>`:''}</button>`:'';
   const jn=st&&canLateJoin(st)?'<button class="btn pri" data-act="sentarse">Unirme a la partida</button>':st&&iAmPending(st)?'<span class="pend">Entras en la próxima ronda</span><button class="btn out" data-act="levantarse">Cancelar</button>':'';
@@ -1179,6 +1402,7 @@ function renderMesa(){
   if(mesa.missing){v.innerHTML=barHTML()+(mesa.fromCache?'<p class="mute">Cargando mesa…</p>':'<div class="note">Esta mesa ya no existe: quien la creó la ha eliminado.</div>');return}
   if(mesa.status==='cerrada'){v.innerHTML=barHTML()+'<div class="note">Quien creó esta mesa la ha eliminado.</div>';return}
   if(mesa.status==='espera'){shown=mesa;return renderLobby(v)}
+  if(isRr(mesa)){shown=mesa;rrGame(v);return}
   if(isBc(mesa)){shown=mesa;(mesa.status==='fin'?bcResult:bcGame)(v);bcAuto();return}
   const br=isBr(mesa);
   const m=RM?null:(br?bMoveOf(shown,mesa):moveOf(shown,mesa)),b4=m?capture():null;
@@ -1681,6 +1905,171 @@ function bcDeco(){
   const sh='.'.repeat(100).split('');[13,14,67,68,47].forEach(i=>sh[i]='x');[3,22,30,45,73,80,91,55,6,84,19].forEach(i=>sh[i]='o');
   return bcBoardHTML({shots:{d:sh.join('')},fleets:{d:f}},'d',{all:true,labels:false});
 }
+/* ---------- RESPUESTAS RARAS: pantallas ---------- */
+let rrMsgTxt='',rrRej=null,rrStepAt=0;
+const rrK=st=>st.round+'_'+st.qi;
+function rrSeat(id){return seats.find(x=>x.id===id)}
+function rrCur(st){
+  if(st.local)return st.cur||{};
+  const o={},k=rrK(st);for(const s of seats)if(st.order.includes(s.id)&&s.ra&&s.ra[k])o[s.id]=s.ra[k];return o;
+}
+function rrVotes(st){
+  if(st.local)return{};
+  const o={},pre=rrK(st)+'_';
+  for(const s of seats){if(!s.vt)continue;for(const k in s.vt)if(k.startsWith(pre)){const t=k.slice(pre.length);(o[t]=o[t]||{})[s.id]=!!s.vt[k]}}
+  return o;
+}
+function rrLead(st){const h=rrHumans(st);return h.includes(st.host)?st.host:h[0]}
+function rrCanVote(st){return!st.local&&rrHumans(st).length>1}
+function rrInGame(st){return st.order.includes(me)&&!st.players[me].left}
+async function rrSeatWrite(patch){
+  const s=rrSeat(me)||{},k0=mesa.round+'_',d={name:s.name||myName(),av:s.av!=null?s.av:profile.av,t:s.t||Date.now(),ra:{},vt:{}};
+  for(const k in(s.ra||{}))if(k.startsWith(k0))d.ra[k]=s.ra[k];
+  for(const k in(s.vt||{}))if(k.startsWith(k0))d.vt[k]=s.vt[k];
+  patch(d);
+  try{await db.doc('mesas/'+code+'/sillas/'+me).set(d)}catch(e){toast('No se pudo enviar. Inténtalo de nuevo.')}
+}
+function rrSubmit(text){
+  const st=mesa;text=String(text||'').replace(/\s+/g,' ').trim().slice(0,40);
+  if(!st||!isRr(st)||st.status!=='jugando'||st.phase!=='q'||Date.now()<st.qStart+RRPRE||!rrInGame(st)||rrCur(st)[me]||!text)return;
+  const m=rrMatch(st.qs[st.qi],text);
+  if(!m){
+    rrRej=text;rrMsgTxt=`«${text}» no está en la lista.`+(rrCanVote(st)?' Prueba con otra o pide que la vote la mesa.':' Prueba con otra.');
+    rrUpd();const i=$('rrin');if(i){i.select();i.focus()}return;
+  }
+  rrSend({a:text,lv:m.lv,k:rrKey(text,m)});
+}
+function rrSend(a){
+  const st=mesa;a.t=Math.max(0,Date.now()-st.qStart-RRPRE);rrRej=null;rrMsgTxt='';
+  if(st.local)return save(s=>rrPut(s,me,a),true);
+  return rrSeatWrite(d=>{d.ra[rrK(st)]=a});
+}
+function rrGame(v){const st=mesa;if(st.status==='fin')return rrFinal(v);if(st.phase==='q')return rrQuestion(v);return rrReview(v)}
+function rrQuestion(v){
+  const st=mesa,q=RRB[st.qs[st.qi]],cur=rrCur(st),inG=rrInGame(st),pre=Date.now()<st.qStart+RRPRE,mine=inG&&cur[me];
+  const key=['q',code||'l',st.round,st.qi,pre,!!mine,showMarc,inG,chatOpen].join(':');
+  const ex=v.querySelector('.rr-card[data-k]');
+  if(ex&&ex.dataset.k===key){rrUpd();return}
+  let h=barHTML()+`<div class="table raras"><div class="rr-card" data-k="${esc(key)}">`;
+  h+=`<div class="rr-top"><span>Pregunta ${st.qi+1} de ${RRN}${st.dia?' · misión '+st.dia:''}</span><span class="rr-tt" data-rrt></span></div>`;
+  h+=`<div class="rr-time"><i data-rrbar></i></div>`;
+  h+=`<h2 class="rr-q">${esc(q[0])}</h2>${q[1]?`<p class="rr-ex">(${esc(q[1])})</p>`:''}`;
+  if(!inG)h+='<p class="rr-wait">Estás mirando la partida.</p>';
+  else if(pre)h+='<p class="rr-wait big">Prepárate…</p>';
+  else if(mine)h+='<div class="rr-mine" data-rrmine></div>';
+  else h+=`<form id="rrform" class="rr-form" autocomplete="off"><input id="rrin" maxlength="40" placeholder="Tu respuesta" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Tu respuesta"><button class="btn pri" type="submit">Enviar</button></form><p class="rr-msg" data-rrmsg aria-live="polite"></p><div class="rr-alt" data-rralt></div>`;
+  h+=`</div><div class="rr-pl" data-rrpl></div></div>`+rrMarcHTML(st);
+  v.innerHTML=h;rrUpd();rrBar();
+  if(pre)setTimeout(()=>{if(mesa&&isRr(mesa)&&mesa.phase==='q')renderMesa()},st.qStart+RRPRE-Date.now()+40);
+  const i=$('rrin');if(i)i.focus();
+}
+function rrUpd(){
+  const st=mesa;if(!st||!isRr(st))return;const cur=rrCur(st);
+  const pl=document.querySelector('[data-rrpl]');
+  if(pl)pl.innerHTML=st.order.filter(id=>!st.players[id].left).map(id=>`<span class="rr-p ${cur[id]?'ok':''}">${avHTML(st.players[id])}<b>${esc(id===me?'Tú':pname(st,id))}</b><em>${st.players[id].score||0} m</em><i>${cur[id]?'✓':'…'}</i></span>`).join('');
+  const mm=document.querySelector('[data-rrmine]');
+  if(mm&&cur[me]){const a=cur[me];mm.innerHTML=a.lv<0?'Has pasado esta pregunta.':a.lv===0?`«${esc(a.a)}»<small>No está en la lista: la mesa votará si vale.</small>`:`<span class="lvb l${a.lv}">${RRLV[a.lv]} · ${RRPTS[a.lv]} m</span>«${esc(a.a)}»${st.order.length>1?'<small>Si nadie más la dice, +25 m.</small>':''}`}
+  const ms=document.querySelector('[data-rrmsg]');if(ms)ms.textContent=rrMsgTxt;
+  const al=document.querySelector('[data-rralt]');if(al)al.innerHTML=(rrRej&&rrCanVote(st)?`<button class="btn out" type="button" data-act="rrvotar">Que la vote la mesa</button>`:'')+'<button class="btn out" type="button" data-act="rrpasar">Pasar</button>';
+}
+function rrBar(){
+  const st=mesa;if(!st||!isRr(st)||st.status!=='jugando')return;const now=Date.now();
+  if(st.phase==='q'){
+    const tot=st.cfg.rt*1000,left=rrDeadline(st)-now,pre=st.qStart+RRPRE-now;
+    const b=document.querySelector('[data-rrbar]');if(b){b.style.transform=`scaleX(${pre>0?1:Math.max(0,Math.min(1,left/tot))})`;b.classList.toggle('low',left<6000)}
+    const t=document.querySelector('[data-rrt]');if(t)t.textContent=pre>0?'Empieza en '+Math.ceil(pre/1000):Math.max(0,Math.ceil(left/1000))+' s';
+  }else if(st.phase==='rev'){
+    const t=document.querySelector('[data-rrauto]');if(!t)return;
+    const done=rrVotesDone(st,st.ans[st.qi]||{},rrVotes(st)),end=st.revStart+(done?(st.local?30000:RRREVOK):RRREV);
+    t.textContent='Sigue sola en '+Math.max(0,Math.ceil((end-now)/1000))+' s';
+  }
+}
+function rrTick(){
+  const st=mesa;
+  if(!st||st.missing||!isRr(st)||st.status!=='jugando'||$('v-mesa').classList.contains('hide'))return;
+  rrBar();const now=Date.now();
+  if(st.local){
+    if(st.phase==='q'){
+      const due=st.order.filter(id=>st.players[id].bot&&!(st.cur&&st.cur[id])&&now>=st.qStart+(st.bd&&st.bd[id]||9e12));
+      if(due.length)return save(s=>{for(const id of due)if(!s.cur[id]){const a=rrBotAnswer(s.qs[s.qi]);a.t=now-s.qStart-RRPRE;s.cur[id]=a}return s},true);
+    }
+    if(rrStep(JSON.parse(JSON.stringify(st)),st.cur||{},{},now,false))save(s=>rrStep(s,s.cur||{},{},Date.now(),false),true);
+    return;
+  }
+  if(rrLead(st)!==me||busy||now-rrStepAt<1500)return;
+  if(!rrStep(JSON.parse(JSON.stringify(st)),rrCur(st),rrVotes(st),now,false))return;
+  rrStepAt=now;save(s=>rrStep(s,rrCur(s),rrVotes(s),Date.now(),false),true);
+}
+setInterval(rrTick,250);
+function rrAnsHTML(r){if(!r)return'<span class="mute">Sin respuesta</span>';if(!r.a)return'<span class="mute">Pasa</span>';return'«'+esc(r.a)+'»'}
+function rrBadge(r,done){
+  if(!r||!r.a)return'';
+  if(r.pend&&!done)return'<span class="lvb l0">En votación</span>';
+  if(r.pend)return r.lv?`<span class="lvb l5">Aceptada por la mesa</span>`:'<span class="lvb l0">No vale</span>';
+  return`<span class="lvb l${r.lv}">${RRLV[r.lv]}</span>`;
+}
+function rrReview(v){
+  const st=mesa,q=RRB[st.qs[st.qi]],a=st.ans[st.qi]||{},votes=rrVotes(st),res=rrScore(st,a,votes),done=rrVotesDone(st,a,votes);
+  const lead=st.local||rrLead(st)===me,canV=rrInGame(st)&&!st.local;
+  const ids=[...st.order].sort((x,y)=>((res[y]&&res[y].pts)||0)-((res[x]&&res[x].pts)||0));
+  const rows=ids.map(id=>{
+    const r=res[id],p=st.players[id];let vote='';
+    if(r&&r.pend){
+      const mv=votes[id]&&votes[id][me];
+      vote=`<div class="rr-vote"><span>Vale ${r.vy} · No vale ${r.vn}</span>${canV&&id!==me&&mv===undefined?`<button class="btn out" data-act="rrvote" data-id="${esc(id)}" data-v="1">Vale</button><button class="btn out" data-act="rrvote" data-id="${esc(id)}" data-v="0">No vale</button>`:mv!==undefined?`<small>Has votado: ${mv?'vale':'no vale'}</small>`:''}</div>`;
+    }
+    return`<div class="rr-row ${id===me?'me':''}">${avHTML(p)}<div class="nm"><b>${esc(id===me?'Tú':p.name)}</b><span>${rrAnsHTML(r)} ${rrBadge(r,done)}</span>${vote}</div><div class="pts">${r&&r.pend&&!done?'—':(r?r.pts:0)+' m'}${r&&r.bonus&&!(r.pend&&!done)?'<small>+25 única</small>':''}</div></div>`;
+  }).join('');
+  const said=new Set(Object.values(a).map(x=>x.k));
+  const rare=q[2].split('|')[4].split(';').map(e=>e.split('/')[0]).filter(e=>!said.has('L:'+rrNorm(e)));
+  const ej=rrShuffle(rare,rrRng(st.round*100+st.qi+1)).slice(0,4);
+  const pend=ids.some(id=>res[id]&&res[id].pend);
+  let foot;
+  if(lead)foot=`<button class="btn pri" data-act="rrnext" ${!done&&Date.now()<st.revStart+15000?'disabled':''}>${st.qi+1<RRN?'Siguiente pregunta':'Ver resultado'}</button>`;
+  else foot=`<span class="mute small">${esc(pname(st,rrLead(st)))} pasa a la siguiente pregunta.</span>`;
+  v.innerHTML=barHTML()+`<div class="table raras"><div class="rr-card wide">
+    <div class="rr-top"><span>Pregunta ${st.qi+1} de ${RRN}${st.dia?' · misión '+st.dia:''}</span><span class="mute">Respuestas</span></div>
+    <h2 class="rr-q sm">${esc(q[0])}</h2>
+    <div class="rr-rows">${rows}</div>
+    ${pend?'<p class="mute small rr-note">Las respuestas que no están en la lista las vota la mesa. Si se acepta, vale 100 m; empate o sin votos cuenta como aceptada.</p>':''}
+    ${ej.length?`<p class="rr-rare">Rarísimas que nadie ha dicho: ${ej.map(esc).join(', ')}.</p>`:''}
+    <div class="rr-foot">${foot}<span class="mute small" data-rrauto></span></div>
+  </div></div>`+rrMarcHTML(st);
+  rrBar();
+}
+function rrTable(st){
+  const ids=[...st.order].sort((a,b)=>(st.players[b].score||0)-(st.players[a].score||0));
+  return ids.map((id,i)=>{
+    const p=st.players[id],chips=st.qs.map((q,k)=>{const r=st.res[k]&&st.res[k][id];return`<i class="l${r&&r.lv?(r.pend?5:r.lv):0}" title="${esc(RRB[q][0])}: ${r?(r.a?r.a+' · ':'')+r.pts+' m':'—'}">${r&&r.lv?r.pts:k<st.qi?0:''}</i>`}).join('');
+    const pct=Math.min(100,Math.round((p.score||0)/7));
+    return`<div class="rr-row fin ${id===me?'me':''}"><span class="pos">${i+1}</span>${avHTML(p)}<div class="nm"><b>${esc(id===me?'Tú':p.name)}${p.left?' (fuera)':''}</b><div class="chips">${chips}</div><div class="moon"><i style="width:${pct}%"></i></div></div><div class="pts">${p.score||0} m<small>de 700</small></div></div>`;
+  }).join('');
+}
+function rrFinal(v){
+  const st=mesa,ids=[...st.order].sort((a,b)=>(st.players[b].score||0)-(st.players[a].score||0)),best=st.players[ids[0]].score||0;
+  const win=ids.filter(id=>(st.players[id].score||0)===best),my=st.players[me]?st.players[me].score||0:0;
+  if(st.local&&st.dia){const d=store.get('rrdia',{});if(d.d!==st.dia){store.set('rrdia',{d:st.dia,m:my})}}
+  const title=st.order.length===1?`${my} m de 700`:win.includes(me)?(win.length>1?'¡Empate en cabeza!':'¡Has ganado!'):'Partida terminada';
+  const sub=st.order.length===1?(my>=700?'Siete respuestas rarísimas: misión perfecta.':'Cada respuesta rarísima suma 100 m.'):win.length===1&&win[0]===me?'Con '+best+' m':(win.length>1?'Empatan ':'Gana ')+win.map(id=>id===me?'tú':pname(st,id)).join(' y ')+' con '+best+' m';
+  v.innerHTML=rrMarcHTML(st)+`<div class="rhead"><div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div><span class="mute" style="font-size:18px">${st.dia?'Misión '+st.dia:'Al azar'}</span></div>
+  <div class="rr-card wide fin"><div class="rr-rows">${rrTable(st)}</div>
+  <p class="mute small rr-note">Cada casilla es una pregunta: gris, sin puntos; del azul (típica) al morado (rarísima). Pasa el ratón por encima para ver la respuesta.</p></div>
+  <div class="rbtn"><button class="btn out" data-act="inicio">Volver al inicio</button>${st.dia&&st.players[me]?'<button class="btn out" data-act="rrcompartir">Copiar resultado</button>':''}${st.local||st.host===me?'<button class="btn pri" data-act="revancha">Otra partida</button>':''}</div>`;
+}
+function rrMarcHTML(st){
+  if(!showMarc)return'';
+  return`<div class="ov" data-act="cerrar-marc"><div class="panel" data-stop><div class="row" style="justify-content:space-between"><h3 style="margin:0">Marcador</h3><button class="btn out" data-act="cerrar-marc">Cerrar</button></div>
+  <div class="rr-rows">${rrTable(st)}</div><p class="mute small">${esc(cfgText(st.cfg))}.</p>
+  <h3 style="margin:16px 0 8px">Preguntas</h3><ol class="log">${st.qs.slice(0,Math.min(RRN,st.qi+1)).map(i=>`<li>${esc(RRB[i][0])}</li>`).join('')}</ol></div></div>`;
+}
+function rrShare(){
+  const st=mesa;if(!st||!st.players[me])return;
+  const row=st.qs.map((q,k)=>{const r=st.res[k]&&st.res[k][me];const l=r&&r.lv?(r.pend?5:r.lv):0;return['⬛','🟦','🟩','🟨','🟧','🟪'][l]}).join('');
+  const txt=`Respuestas raras · misión ${st.dia}\n${row} ${st.players[me].score||0} m de 700\n${WEB?location.origin+location.pathname:''}`.trim();
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Resultado copiado.'),()=>toast(txt));else toast(txt);
+}
+document.addEventListener('submit',e=>{if(e.target&&e.target.id==='rrform'){e.preventDefault();rrSubmit($('rrin').value)}});
+function rrDeco(){return'<div class="rr-deco"><b>Di algo que tenga cola</b><span><i class="lvb l1">perro · 10 m</i><i class="lvb l3">fila · 60 m</i><i class="lvb l5">chaqué · 100 m</i></span></div>'}
 document.addEventListener('click',e=>{
   if(!e.target.closest('.namerow')&&!$('avs').classList.contains('hide')){$('avs').classList.add('hide');$('avbtn').setAttribute('aria-expanded','false')}
   if(Date.now()-dragEnd<350&&e.target.closest('.hand')){e.preventDefault();return}
@@ -1747,7 +2136,7 @@ function act(a,t){
     case'cerrar-marc':showMarc=false;return renderMesa();
     case'invitar':{
       const url=location.href.split('#')[0]+'#mesa-'+code;
-      const gt=isBc(mesa)?'Hundir la flota':isBr(mesa)?'Brisca':'Chinchón',q=isBc(mesa)?'¿Echamos una partida a hundir la flota?':isBr(mesa)?'¿Echamos una brisca?':'¿Echamos un chinchón?';
+      const gt=isRr(mesa)?'Respuestas raras':isBc(mesa)?'Hundir la flota':isBr(mesa)?'Brisca':'Chinchón',q=isRr(mesa)?'¿Jugamos a Respuestas raras?':isBc(mesa)?'¿Echamos una partida a hundir la flota?':isBr(mesa)?'¿Echamos una brisca?':'¿Echamos un chinchón?';
       if(navigator.share)navigator.share({title:gt,text:q+' Mesa '+code,url}).catch(()=>{});
       else if(navigator.clipboard)navigator.clipboard.writeText(q+' Entra en mi mesa '+code+': '+url).then(()=>toast('Enlace copiado. Pégalo en vuestro grupo.'),()=>toast(url));
       else toast(url);
@@ -1765,12 +2154,14 @@ function act(a,t){
       st.history=[];st.round=0;st.dealer=null;st.log=[];
       if(isBr(st)){st.cfg.max=ss.length;bAssignTeams(st);return bDeal(st)}
       if(isBc(st)){st.cfg.max=ss.length;bcAssignTeams(st);return bcSetup(st)}
+      if(isRr(st)){st.cfg.max=ss.length;return rrSetup(st)}
       st.cfg.decks=decksFor(ss.length,st.cfg.jok);
       return deal(st);
     });
     case'revancha':return save(st=>{
       if(!(st.local||st.host===me)||st.status!=='fin')return null;
       if(isBc(st)){addLog(st,'Empieza la revancha.');return bcSetup(st)}
+      if(isRr(st))return rrSetup(st,true);
       for(const id of st.order){st.players[id].score=0;st.players[id].out=false;delete st.players[id].left}
       st.history=[];st.round=0;st.winner=null;st.log=[];addLog(st,'Empieza la revancha.');
       if(isBr(st)){st.winTeam=null;bAssignTeams(st);return bDeal(st)}
@@ -1781,6 +2172,11 @@ function act(a,t){
     case'siguiente':return save(st=>{if(st.status!=='fin_mano')return null;if(isBr(st))return bDeal(st);if(!st.local)addLate(st);return deal(st)});
     case'bjugar':{const c=sel;sel=null;return save(st=>bPlay(st,me,c))}
     case'bcambiar':return save(st=>bExchange(st,me));
+    case'rrvotar':if(rrRej&&mesa&&isRr(mesa)){const a=rrRej;return rrSend({a,lv:0,k:rrKey(a,null)})}return;
+    case'rrpasar':if(mesa&&isRr(mesa)&&rrInGame(mesa)&&!rrCur(mesa)[me])return rrSend({a:'',lv:-1,k:''});return;
+    case'rrvote':if(mesa&&isRr(mesa)&&mesa.phase==='rev'){const id=t.dataset.id,val=t.dataset.v==='1';return rrSeatWrite(d=>{d.vt[rrK(mesa)+'_'+id]=val})}return;
+    case'rrnext':return save(s=>isRr(s)?rrStep(s,rrCur(s),rrVotes(s),Date.now(),true):null);
+    case'rrcompartir':return rrShare();
     case'bcview':bcView=t.dataset.id;return renderMesa();
     case'bcshot':{const tg=t.dataset.t,i=+t.dataset.i;return save(st=>bcShoot(st,me,tg,i),true)}
     case'bcpl':return bcPlaceAt(+t.dataset.i);
@@ -1797,7 +2193,7 @@ function act(a,t){
     case'bcforzar':return save(st=>bcLead(st)===me?bcBegin(st,bcSeatFleets(st)):null);
     case'abandonar':
       if(mesa&&mesa.local){store.set('partida',null);return inicio()}
-      return save(st=>isBr(st)?bAbandon(st,me):isBc(st)?bcAbandon(st,me):abandon(st,me)).then(inicio);
+      return save(st=>isBr(st)?bAbandon(st,me):isBc(st)?bcAbandon(st,me):isRr(st)?rrAbandon(st,me):abandon(st,me)).then(inicio);
     case'robar':sel=null;return save(st=>drawCard(st,me,t.dataset.from));
     case'sel':if(isBr(mesa)&&sel===t.dataset.c&&mesa.turn===me&&mesa.status==='jugando'){const c=sel;sel=null;return save(st=>bPlay(st,me,c))}
       sel=sel===t.dataset.c?null:t.dataset.c;return renderMesa();
