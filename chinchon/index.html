@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chinchón, brisca, hundir la flota y MOON</title>
-<meta name="description" content="Juegos con amigos: chinchón (de 2 a 8 jugadores) y brisca (individual o por parejas) con baraja española, hundir la flota (tocado y hundido, de 1 contra 1 a 3 contra 3) y MOON (preguntas abiertas en las que gana la respuesta que menos gente diría), contra la máquina u online con amigos, cada uno desde su móvil. Se elige nombre, avatar, rivales y reglas; la página reparte, controla los turnos con tiempo límite, tiene chat y muestra cada ronda en una tabla. Mesa de tapete verde con cartas ilustradas de oros, copas, espadas y bastos.">
+<title>Chinchón, brisca, dominó, hundir la flota y MOON</title>
+<meta name="description" content="Juegos con amigos: chinchón (de 2 a 8 jugadores) y brisca (individual o por parejas) con baraja española, hundir la flota (tocado y hundido, de 1 contra 1 a 3 contra 3) dominó (por parejas o individual), y MOON (preguntas abiertas en las que gana la respuesta que menos gente diría), contra la máquina u online con amigos, cada uno desde su móvil. Se elige nombre, avatar, rivales y reglas; la página reparte, controla los turnos con tiempo límite, tiene chat y muestra cada ronda en una tabla. Mesa de tapete verde con cartas ilustradas de oros, copas, espadas y bastos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
@@ -83,6 +83,10 @@ label,.lb{display:block;color:var(--mute);font-size:17px;margin:26px 0 10px}
         <div><span class="lb">Modalidad</span><div class="seg" id="c-bmode"></div></div>
         <div><span class="lb">Jugadores</span><div class="seg" id="c-bmax"></div></div>
       </div>
+      <div class="two g-do">
+        <div><span class="lb">Modalidad</span><div class="seg" id="c-dmode"></div></div>
+        <div><span class="lb">Jugadores</span><div class="seg" id="c-dmax"></div></div>
+      </div>
       <div class="g-rr"><span class="lb">Modo</span><div class="seg" id="c-mmode"></div></div>
       <div class="two g-rr">
         <div class="g-rrm"><span class="lb">Preguntas</span><div class="seg" id="c-rmode"></div></div>
@@ -97,6 +101,7 @@ label,.lb{display:block;color:var(--mute);font-size:17px;margin:26px 0 10px}
         <div class="g-ch"><span class="lb">Comodines</span><div class="seg" id="c-jok"></div></div>
         <div class="g-br"><span class="lb">Manos para ganar</span><div class="seg" id="c-bwin"></div></div>
         <div class="g-bc"><span class="lb">Flota</span><div class="seg" id="c-flota"></div></div>
+        <div class="g-do"><span class="lb">Puntos para ganar</span><div class="seg" id="c-dpts"></div></div>
         <div class="g-rr"><span class="lb" id="rtlb">Tiempo por pregunta</span><div class="seg" id="c-rt"></div></div>
       </div>
       <div class="two g-ch">
@@ -459,10 +464,41 @@ th:first-child,td:first-child{text-align:left}
 .mm-ev{min-height:1.4em;font-size:14px;color:#e6e3f7}.mm-ev .bad{color:#ff8a6a}.mm-ev .new{color:#ffb054}
 .mm-card.pat.mine{border-color:#ffb054;box-shadow:0 0 0 2px rgba(255,176,84,.35)}
 @media(max-width:760px){.mm-p,.mm-pl{font-size:12px;padding:2px 8px 2px 2px}.mm-p .av,.mm-pl .av{width:22px;height:22px;font-size:13px}.mm-ring{padding-top:14px}.mm-me b{font-size:20px}}
+.dt{display:inline-block;flex:none;line-height:0;--u:30px}
+.dt.h{width:calc(var(--u)*2);height:var(--u)}.dt.v{width:var(--u);height:calc(var(--u)*2)}
+.dt svg{width:100%;height:100%;display:block}
+.dt svg rect{fill:#f5efe1;stroke:#a89a7c;stroke-width:2}.dt svg line{stroke:#a89a7c;stroke-width:2}.dt svg circle{fill:#1d1d1f}
+.dt.back{width:12px;height:22px;border-radius:3px;background:linear-gradient(135deg,#2f6b52,#1f4a39);border:1px solid #9fd3b7;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.dbacks{display:flex;gap:3px;align-items:center;flex-wrap:wrap;justify-content:center;position:relative;min-height:24px}
+.dbacks b{font-size:12px;color:#d6e7df;margin-left:2px}
+.said{position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:#e9ebea;color:#141817;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.domino .center.dcenter{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;min-height:0;min-width:0}
+.dboard{flex:1 1 auto;min-height:120px;width:100%;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:4px;overflow:hidden}
+.dboard>.mute{text-align:center}
+.drow{display:flex;align-items:center;gap:2px;justify-content:flex-start}.drow.rev{justify-content:flex-end}.drow.one{justify-content:center}
+.dboard .dt{--u:var(--bu,30px)}
+.dt.end svg rect{stroke:#f2c230;stroke-width:3.5}
+.dt.nw{animation:dnw 1.3s ease-out}
+@keyframes dnw{0%{transform:scale(1.35);filter:drop-shadow(0 0 10px #fff)}100%{transform:scale(1);filter:none}}
+.domino .cmsg{align-self:center}
+.dhand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:6px 0 2px}
+.dhand .dt{--u:clamp(24px,3.4vw,40px);cursor:pointer;border-radius:8px;transition:transform .15s,opacity .15s,box-shadow .15s}
+.dhand .dt.ok{box-shadow:0 0 0 3px rgba(166,240,200,.9);border-radius:8px}
+.dhand .dt.no{opacity:.45}
+.dhand .dt.sel{transform:translateY(-10px);box-shadow:0 0 0 3px #f2c230,0 10px 18px rgba(0,0,0,.4)}
+.dhand .dt:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.dres .mano .g{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.dres .dt.m{--u:17px}.dres .sep{width:12px}
+.dres .r.win .d{color:var(--mint)}
+.ddeco{display:flex;gap:10px;align-items:center;flex-wrap:wrap;transform:rotate(-6deg);margin:14px 0 0 12px;max-width:340px}
+.ddeco .dt{--u:clamp(26px,4vh,40px);filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+
+@media(max-width:760px){.dhand .dt{--u:clamp(22px,6.4vw,30px)}.dboard{min-height:90px}.ddeco{margin:10px auto 0}.ddeco .dt{--u:28px}}
 .rr-deco{display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:18px;background:#1c1940;border:1px solid #4d4688;transform:rotate(-3deg);max-width:310px;margin:14px 0 0 12px;box-shadow:0 24px 40px rgba(0,0,0,.45)}
 .rr-deco b{font:600 21px/1.2 "Space Grotesk",Inter,sans-serif;color:#fff}.rr-deco span{display:flex;flex-wrap:wrap;gap:6px}
 .phead h2{font-size:24px}.phead .seg button{padding:0 8px;font-size:13px}
 @media(max-width:760px){.table.raras{justify-content:flex-start;padding:10px 8px!important}.rr-card{padding:14px;gap:10px}.rr-q{font-size:24px}.rr-form input{font-size:16px}.chips i{width:26px}.rr-deco{margin:10px auto 0}}
+.phead h2{font-size:20px}.phead .seg button{padding:0 6px;font-size:12px}
 </style>
 <main id="v-mesa" class="wrap hide"></main>
 
@@ -1431,12 +1467,144 @@ function mmAbandon(st,id){
   if(st.cfg.rmode==='patata'&&st.holder===id)mmPatTurn(st,mmNext(st,id),Date.now(),1500);
   return st;
 }
+/* ---------- DOMINÓ: reglas ---------- */
+const isDo=st=>!!(st&&st.cfg&&st.cfg.game==='domino');
+const dA=t=>+t[0],dB=t=>+t[2],dPips=t=>dA(t)+dB(t),dDbl=t=>dA(t)===dB(t);
+const dSum=h=>(h||[]).reduce((s,t)=>s+dPips(t),0);
+function dAll(n){const o=[];for(let a=0;a<=6;a++)for(let b=a;b<=6;b++)if(!(n===3&&a===0&&b===0))o.push(b+'-'+a);return o}
+function dDraws(st){return st.cfg.dmode!=='par'&&st.order.length===2}
+function dActive(st){return st.order.filter(id=>!st.players[id].left)}
+function dTeam(st,id){return st.players[id]?st.players[id].team:-1}
+function dNext(st,id){const o=st.order;let i=o.indexOf(id);for(let k=0;k<o.length;k++){i=(i+1)%o.length;if(!st.players[o[i]].left)return o[i]}return id}
+function dAssignTeams(st){st.order.forEach((id,i)=>{st.players[id].team=st.cfg.dmode==='par'?i%2:i})}
+function dTeamName(st,t){if(st.cfg.dmode==='par')return'Pareja '+TEAMN[t];const id=st.order.find(x=>dTeam(st,x)===t);return pname(st,id)}
+function dEnds(st){if(!st.chain.length)return null;return[dA(st.chain[0]),dB(st.chain[st.chain.length-1])]}
+/* lados en los que se puede poner una ficha: 'L' (principio de la cadena), 'R' (final) */
+function dSides(st,t){
+  if(!st.chain.length)return st.must&&t!==st.must?[]:['R'];
+  const[l,r]=dEnds(st),o=[];
+  if(dA(t)===l||dB(t)===l)o.push('L');
+  if((dA(t)===r||dB(t)===r)&&!(l===r&&o.length))o.push('R');
+  return o;
+}
+function dPlayable(st,id){return(st.hands[id]||[]).filter(t=>dSides(st,t).length)}
+function dDeal(st){
+  st.round=(st.round||0)+1;st.status='jugando';st.phase='juego';
+  const ids=dActive(st),n=st.order.length,tiles=dAll(n);
+  for(let i=tiles.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tiles[i],tiles[j]]=[tiles[j],tiles[i]]}
+  const per=n===3?9:7;st.hands={};
+  for(const id of st.order)st.hands[id]=st.players[id].left?[]:tiles.splice(0,per);
+  st.stock=dDraws(st)?tiles:[];
+  st.chain=[];st.passes=0;st.last=null;st.res=null;st.must=null;
+  if(st.round===1||!st.starter||!st.order.includes(st.starter)){
+    let best=null,who=ids[0];
+    for(const id of ids)for(const t of st.hands[id]){const k=(dDbl(t)?100:0)+dPips(t);if(!best||k>best.k)best={k,t,id}}
+    who=best.id;st.must=best.t;st.starter=who;
+  }else st.starter=dNext(st,st.starter);
+  st.turn=st.starter;st.turnStart=Date.now();
+  addLog(st,'Mano '+st.round+': sale '+pname(st,st.turn)+(st.must?' con el '+st.must.replace('-','|'):'')+'.');
+  return st;
+}
+function dPlay(st,id,t,side){
+  if(st.status!=='jugando'||st.phase!=='juego'||st.turn!==id)return null;
+  const h=st.hands[id];if(!h||!h.includes(t))return null;
+  const ok=dSides(st,t);if(!ok.length)return null;
+  if(!ok.includes(side))side=ok[0];
+  let o;
+  if(!st.chain.length){o=t;st.chain=[o]}
+  else if(side==='L'){const l=dEnds(st)[0];o=dB(t)===l?t:dB(t)+'-'+dA(t);st.chain.unshift(o)}
+  else{const r=dEnds(st)[1];o=dA(t)===r?t:dB(t)+'-'+dA(t);st.chain.push(o)}
+  st.hands[id]=h.filter(x=>x!==t);st.must=null;st.passes=0;
+  st.last={id,act:'play',t:o,side,n:((st.last&&st.last.n)||0)+1};
+  if(!st.hands[id].length)return dScore(st,'domino',id);
+  st.turn=dNext(st,id);st.turnStart=Date.now();
+  return st;
+}
+function dDraw(st,id){
+  if(st.status!=='jugando'||st.phase!=='juego'||st.turn!==id||!dDraws(st)||!st.stock.length||dPlayable(st,id).length)return null;
+  st.hands[id].push(st.stock.shift());st.last={id,act:'draw',n:((st.last&&st.last.n)||0)+1};
+  return st;
+}
+function dPass(st,id){
+  if(st.status!=='jugando'||st.phase!=='juego'||st.turn!==id||dPlayable(st,id).length)return null;
+  if(dDraws(st)&&st.stock.length)return null;
+  st.passes++;st.last={id,act:'pass',n:((st.last&&st.last.n)||0)+1};
+  if(st.passes>=dActive(st).length)return dScore(st,'tranque',null);
+  st.turn=dNext(st,id);st.turnStart=Date.now();
+  return st;
+}
+/* puntuación de la mano (reglas por parejas de la Federación Española según Ludoteka):
+   dominó: la pareja de quien cierra suma todas las fichas sin colocar, también las del compañero;
+   tranque: gana la pareja con menos puntos en la mano y suma todas las fichas sin colocar.
+   Individual: el ganador suma las fichas de los demás. */
+function dScore(st,type,id){
+  const act=dActive(st),par=st.cfg.dmode==='par',rows={};
+  for(const x of st.order)rows[x]={tiles:[...(st.hands[x]||[])],pips:dSum(st.hands[x])};
+  const tsum={};for(const x of act){const t=dTeam(st,x);tsum[t]=(tsum[t]||0)+rows[x].pips}
+  let win=null,pts=0;
+  if(type==='domino'){win=dTeam(st,id);pts=par?act.reduce((s,x)=>s+rows[x].pips,0):act.filter(x=>x!==id).reduce((s,x)=>s+rows[x].pips,0)}
+  else{
+    const teams=Object.keys(tsum).map(Number),min=Math.min(...teams.map(t=>tsum[t])),low=teams.filter(t=>tsum[t]===min);
+    if(low.length===1){win=low[0];pts=par?act.reduce((s,x)=>s+rows[x].pips,0):act.filter(x=>dTeam(st,x)!==win).reduce((s,x)=>s+rows[x].pips,0)}
+  }
+  if(!st.teamScore)st.teamScore={};
+  if(win!=null)st.teamScore[win]=(st.teamScore[win]||0)+pts;
+  st.history=[...(st.history||[]),{r:st.round,w:win,pts,type}];
+  st.res={type,by:id,win,pts,rows,tsum};
+  st.phase='res';st.turn=null;st.turnStart=null;
+  addLog(st,type==='domino'?pname(st,id)+' domina la mano: '+(win!=null?dTeamName(st,win)+' suma '+pts+'.':''):win!=null?'Tranque: gana '+dTeamName(st,win)+' y suma '+pts+'.':'Tranque con empate: nadie suma.');
+  if(win!=null&&st.teamScore[win]>=st.cfg.dpts){st.status='fin';st.winTeam=win;addLog(st,'Gana la partida '+dTeamName(st,win)+'.')}
+  return st;
+}
+function dNextHand(st){if(st.status!=='jugando'||st.phase!=='res')return null;return dDeal(st)}
+function dSetup(st){st.round=0;st.teamScore={};st.history=[];st.winTeam=null;st.starter=null;dAssignTeams(st);for(const id of st.order)delete st.players[id].left;return dDeal(st)}
+function dAbandon(st,id){
+  const p=st.players[id];if(!p||p.left)return null;
+  p.left=true;addLog(st,pname(st,id)+' abandona la partida.');
+  if(st.status!=='jugando')return st;
+  const act=dActive(st),teams=[...new Set(act.map(x=>dTeam(st,x)))];
+  if(st.cfg.dmode==='par'||teams.length<2){
+    const rest=st.cfg.dmode==='par'?[1-dTeam(st,id)]:teams;
+    st.winTeam=rest.length===1?rest[0]:null;st.status='fin';st.phase='res';st.turn=null;
+    st.res=st.res||{type:'abandono',by:id,win:st.winTeam,pts:0,rows:{},tsum:{}};
+    return st;
+  }
+  st.hands[id]=[];
+  if(st.turn===id){st.turn=dNext(st,id);st.turnStart=Date.now()}
+  return st;
+}
+/* la máquina: si puede, juega la ficha que más suma (mejor un doble); si no, roba o pasa */
+function dBestMove(st,id){
+  const pl=dPlayable(st,id);if(!pl.length)return null;
+  const mate=st.cfg.dmode==='par'?st.order.find(x=>x!==id&&dTeam(st,x)===dTeam(st,id)):null;
+  let best=null;
+  for(const t of pl)for(const s of dSides(st,t)){
+    let k=dPips(t)+(dDbl(t)?6:0)+Math.random()*2;
+    const rest=st.hands[id].filter(x=>x!==t),ends=st.chain.length?dEnds(st):[dA(t),dB(t)];
+    const nv=s==='L'?(dB(t)===ends[0]?dA(t):dB(t)):(dA(t)===ends[1]?dB(t):dA(t));
+    k+=rest.filter(x=>dA(x)===nv||dB(x)===nv).length*2;
+    if(!best||k>best.k)best={k,t,s};
+  }
+  return best;
+}
+function dBot(st,id){
+  const m=dBestMove(st,id);
+  if(m)return dPlay(st,id,m.t,m.s);
+  if(dDraws(st)&&st.stock.length)return dDraw(st,id);
+  return dPass(st,id);
+}
+function dTimeout(st,id){
+  addLog(st,'Se acabó el tiempo de '+pname(st,id)+'.');
+  let s=st,k=0;
+  while(s&&s.turn===id&&s.phase==='juego'&&k<30){const n=dBot(s,id);if(!n)break;s=n;k++;if(!(s.last&&s.last.act==='draw'))break}
+  return s;
+}
 /*ENDLOGIC*/
 
 const WEB=true;
 const AVS=['🦊','🐸','🐼','🐯','🦁','🐨','🐙','🦄','🐵','🐧','🐻','🐱','🐶','🐰','🦉','🐢','🐺'];
 const BOTS=[['Marta',3],['Pablo',10],['Lucía',14],['Javi',8],['Sara',11],['Diego',0],['Elena',5]];
-const CFGO={max:[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7'],[8,'8']],riv:[['maquina','Máquina'],['personas','Personas']],jok:[[false,'Sin'],[true,'Con 2']],lim:[[50,'50'],[100,'100'],[0,'Sin límite']],tt:[[0,'Sin'],[30,'30 s'],[60,'60 s'],[90,'90 s']],game:[['chinchon','Chinchón'],['brisca','Brisca'],['barcos','Barcos'],['raras','MOON']],mmode:[['mision','Misión'],['carrera','Carrera'],['contra','Contrarreloj'],['patata','Patata']],rmode:[['dia','Del día'],['azar','Al azar']],rmax:[],rt:[],fmode:[['ind','Individual'],['eq','Equipos']],fmax:[],flota:[['es','Española'],['cl','Clásica']],fext:[['no','No'],['hun','Al hundir'],['toc','Al tocar']],bmode:[['ind','Individual'],['par','Parejas']],bmax:[],bwin:[[1,'1'],[2,'2'],[3,'3']],cie:[[3,'≤ 3'],[5,'≤ 5']]};
+const CFGO={max:[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7'],[8,'8']],riv:[['maquina','Máquina'],['personas','Personas']],jok:[[false,'Sin'],[true,'Con 2']],lim:[[50,'50'],[100,'100'],[0,'Sin límite']],tt:[[0,'Sin'],[30,'30 s'],[60,'60 s'],[90,'90 s']],game:[['chinchon','Chinchón'],['brisca','Brisca'],['barcos','Barcos'],['raras','MOON'],['domino','Dominó']],dmode:[['par','Parejas'],['ind','Individual']],dmax:[],dpts:[[50,'50'],[100,'100'],[150,'150']],mmode:[['mision','Misión'],['carrera','Carrera'],['contra','Contrarreloj'],['patata','Patata']],rmode:[['dia','Del día'],['azar','Al azar']],rmax:[],rt:[],fmode:[['ind','Individual'],['eq','Equipos']],fmax:[],flota:[['es','Española'],['cl','Clásica']],fext:[['no','No'],['hun','Al hundir'],['toc','Al tocar']],bmode:[['ind','Individual'],['par','Parejas']],bmax:[],bwin:[[1,'1'],[2,'2'],[3,'3']],cie:[[3,'≤ 3'],[5,'≤ 5']]};
 const PIPS={1:[[25,37,30]],2:[[25,22,15],[25,52,15]],3:[[25,19,13],[25,36,13],[25,53,13]],4:[[15.5,22,13],[34.5,22,13],[15.5,52,13],[34.5,52,13]],6:[[15.5,19,12],[34.5,19,12],[15.5,36,12],[34.5,36,12],[15.5,53,12],[34.5,53,12]],9:[[13,21,11],[25,21,11],[37,21,11],[13,37,11],[25,37,11],[37,37,11],[13,53,11],[25,53,11],[37,53,11]]};
 PIPS[5]=[...PIPS[4],[25,37,13]];PIPS[7]=[...PIPS[6],[25,27.5,11]];PIPS[8]=[...PIPS[6],[25,27.5,11],[25,44.5,11]];
 const HOLD={10:[22.4,18,9],11:[21,7.6,8.5],12:[4.2,23.6,8]};
@@ -1467,8 +1635,8 @@ function avHTML(p){return`<span class="av">${AVS[p&&p.av]||AVS[0]}</span>`}
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('chinchon:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{v==null?localStorage.removeItem('chinchon:'+k):localStorage.setItem('chinchon:'+k,JSON.stringify(v))}catch(e){}}};
 let profile=store.get('perfil',{name:'',av:Math.floor(Math.random()*AVS.length)});
-let cfg=Object.assign({max:3,riv:'maquina',jok:false,lim:100,cie:5,tt:60,game:'chinchon',bmode:'ind',bmax:2,bwin:2,fmode:'ind',fmax:2,flota:'es',fext:'hun',mmode:'mision',rmode:'dia',rmax:1,rt:25},store.get('cfg2',{}));
-for(const[k,v]of Object.entries({game:'chinchon',bmode:'ind',bmax:2,bwin:2,fmode:'ind',fmax:2,flota:'es',fext:'hun',mmode:'mision',rmode:'dia',rmax:1,rt:25}))if(cfg[k]==null)cfg[k]=v;
+let cfg=Object.assign({max:3,riv:'maquina',jok:false,lim:100,cie:5,tt:60,game:'chinchon',bmode:'ind',bmax:2,bwin:2,fmode:'ind',fmax:2,flota:'es',fext:'hun',mmode:'mision',rmode:'dia',rmax:1,rt:25,dmode:'par',dmax:4,dpts:100},store.get('cfg2',{}));
+for(const[k,v]of Object.entries({game:'chinchon',bmode:'ind',bmax:2,bwin:2,fmode:'ind',fmax:2,flota:'es',fext:'hun',mmode:'mision',rmode:'dia',rmax:1,rt:25,dmode:'par',dmax:4,dpts:100}))if(cfg[k]==null)cfg[k]=v;
 if(cfg.tt==null)cfg.tt=60;
 let sortMode=store.get('orden','jugadas');
 let db=null,me=null,code=null,mesa=null,seats=[],mesas=[],sel=null,busy=false,botT=null;
@@ -1493,13 +1661,15 @@ function renderCfg(){
   if(!CFGO.rt.some(([v])=>v===cfg.rt))cfg.rt=CFGO.rt[mmo==='mision'?0:1][0];
   if($('rtlb'))$('rtlb').textContent={mision:'Tiempo por pregunta',carrera:'Tiempo por ronda',contra:'Duración de la pregunta',patata:'Mecha de cada turno'}[mmo];
   if(!CFGO.rmax.some(([v])=>v===cfg.rmax))cfg.rmax=CFGO.rmax[0][0];
-  const br=cfg.game==='brisca',bc=cfg.game==='barcos',rr=cfg.game==='raras';
-  document.querySelectorAll('.g-ch').forEach(e=>e.classList.toggle('hide',br||bc||rr));document.querySelectorAll('.g-rr').forEach(e=>e.classList.toggle('hide',!rr));document.querySelectorAll('.g-rrm').forEach(e=>e.classList.toggle('hide',!rr||mmo!=='mision'));document.querySelectorAll('.g-tt').forEach(e=>e.classList.toggle('hide',rr));document.querySelectorAll('.g-br').forEach(e=>e.classList.toggle('hide',!br));document.querySelectorAll('.g-bc').forEach(e=>e.classList.toggle('hide',!bc));
-  $('htitle').textContent=rr?'MOON':br?'Brisca':bc?'Hundir la flota':'Chinchón';$('hsub').textContent=rr?({mision:'7 preguntas · gana la respuesta que menos gente diría',carrera:'Carrera · 3 rondas por pregunta y pierde motor quien menos suma',contra:'Contrarreloj · todas las que puedas, el último fuera',patata:'Patata caliente · que no te estalle el meteorito'}[mmo]):br?'Baraja española · individual o por parejas':bc?'Tocado y hundido · de 1 contra 1 a 3 contra 3':'Baraja española · de 2 a 8 jugadores';
-  const fk=rr?'rr':bc?'bc':'cartas';if($('fan').dataset.k!==fk){$('fan').dataset.k=fk;$('fan').innerHTML=rr?rrDeco():bc?bcDeco():fanCards()}
+  CFGO.dmax=cfg.dmode==='par'?[[4,'4']]:[[2,'2'],[3,'3'],[4,'4']];if(!CFGO.dmax.some(([v])=>v===cfg.dmax))cfg.dmax=CFGO.dmax[0][0];
+  const br=cfg.game==='brisca',bc=cfg.game==='barcos',rr=cfg.game==='raras',dm=cfg.game==='domino';
+  document.querySelectorAll('.g-ch').forEach(e=>e.classList.toggle('hide',br||bc||rr||dm));document.querySelectorAll('.g-do').forEach(e=>e.classList.toggle('hide',!dm));document.querySelectorAll('.g-rr').forEach(e=>e.classList.toggle('hide',!rr));document.querySelectorAll('.g-rrm').forEach(e=>e.classList.toggle('hide',!rr||mmo!=='mision'));document.querySelectorAll('.g-tt').forEach(e=>e.classList.toggle('hide',rr));document.querySelectorAll('.g-br').forEach(e=>e.classList.toggle('hide',!br));document.querySelectorAll('.g-bc').forEach(e=>e.classList.toggle('hide',!bc));
+  $('htitle').textContent=dm?'Dominó':rr?'MOON':br?'Brisca':bc?'Hundir la flota':'Chinchón';$('hsub').textContent=dm?'Por parejas o individual · 28 fichas del doble seis':rr?({mision:'7 preguntas · gana la respuesta que menos gente diría',carrera:'Carrera · 3 rondas por pregunta y pierde motor quien menos suma',contra:'Contrarreloj · todas las que puedas, el último fuera',patata:'Patata caliente · que no te estalle el meteorito'}[mmo]):br?'Baraja española · individual o por parejas':bc?'Tocado y hundido · de 1 contra 1 a 3 contra 3':'Baraja española · de 2 a 8 jugadores';
+  const fk=dm?'do':rr?'rr':bc?'bc':'cartas';if($('fan').dataset.k!==fk){$('fan').dataset.k=fk;$('fan').innerHTML=dm?dDeco():rr?rrDeco():bc?bcDeco():fanCards()}
   for(const k in CFGO)$('c-'+k).innerHTML=CFGO[k].map(([v,t])=>`<button type="button" data-cfg="${k}" data-v="${v}" aria-pressed="${cfg[k]===v}">${t}</button>`).join('');
   const n=$('nota');
   if(cfg.riv==='personas'&&!db){n.textContent='Jugar con personas necesita conexión con el servidor de partidas, que no está disponible ahora.';$('b-empezar').disabled=true}
+  else if(dm){n.textContent=(cfg.dmode==='par'?'Parejas por orden de llegada: 1.º y 3.º contra 2.º y 4.º. Quien no tiene ficha, pasa. ':cfg.dmax===2?'Para dos: 7 fichas cada uno y quien no puede jugar roba del montón. ':cfg.dmax===3?'Para tres: sin el doble blanco, 9 fichas cada uno; quien no puede, pasa. ':'Cuatro jugadores, cada uno por su cuenta; quien no puede, pasa. ')+'La primera mano la abre el doble más alto. Quien gana la mano suma los puntos de las fichas que quedan'+(cfg.dmode==='par'?', también las del compañero.':' a los demás.');$('b-empezar').disabled=false}
   else if(rr&&mmo!=='mision'){n.textContent={carrera:'Carrera: cada pregunta tiene 3 rondas, una respuesta por ronda. No vale lo que ya ha salido y si dos dicen lo mismo es choque (+5). Al acabar la pregunta, los que menos suman pierden un motor; sin motores, fuera.',contra:'Contrarreloj: escribe todas las respuestas que puedas antes de que acabe el tiempo. El que menos suma queda fuera; si hay empate abajo, no sale nadie.',patata:'Patata caliente: por turnos, di una respuesta que no haya salido y pasa el meteorito. Si te estalla, pierdes un motor. Con 3 o menos jugadores puede estallar desde los 6 s. Cada 500 puntos o cada rarísima da un motor (máximo 3).'}[mmo]+' Gana el último en pie. Versión no oficial, inspirada en MOON · One in a Moon.';$('b-empezar').disabled=false}
   else if(rr){const pd=store.get('rrdia',{}),hoy=rrDayNum(),jugada=cfg.rmode==='dia'&&cfg.riv==='maquina'&&pd.d===hoy;
     n.textContent=jugada?'Ya has jugado la misión de hoy ('+pd.m+' m). La siguiente sale mañana a las 9:00; mientras, puedes jugar con preguntas al azar.':(cfg.rmode==='dia'?'Misión '+hoy+': las mismas 7 preguntas para todos hoy; cambian cada día a las 9:00. ':'7 preguntas al azar. ')+'Cada respuesta suma de 10 m (típica) a 100 m (rarísima)'+(cfg.riv==='personas'||cfg.rmax>1?'; +25 m si nadie más de la mesa la dice.':'.')+' Versión no oficial para jugar con amigos, inspirada en MOON · One in a Moon.';
@@ -1509,7 +1679,7 @@ function renderCfg(){
   else{const d=decksFor(cfg.max,cfg.jok);n.textContent=(d===2?'Se juega con 2 barajas ('+(cfg.jok?'100':'96')+' cartas). ':'')+(cfg.riv==='personas'?'Se crea una mesa y tus amigos entran con el enlace o desde «Unirse a una partida».':'');$('b-empezar').disabled=false}
 }
 const limText=c=>c.lim?'límite '+c.lim:'sin límite';
-function cfgText(c){if(c.game==='raras')return MMODES.includes(c.rmode)?`MOON · ${MMNAME[c.rmode]} · ${c.rt} s ${c.rmode==='patata'?'de mecha':c.rmode==='carrera'?'por ronda':'por pregunta'}`:`MOON · ${c.rmode==='dia'?'misión del día':'preguntas al azar'} · ${c.rt} s por pregunta`;if(c.game==='barcos')return`Hundir la flota · ${c.fmode==='eq'?(c.max/2)+' contra '+(c.max/2):c.max===2?'1 contra 1':c.max+' jugadores, todos contra todos'} · flota ${c.flota==='cl'?'clásica (5 barcos)':'española (10 barcos)'} · repite disparo ${BCEXT[c.fext]||'al hundir'}${c.tt?' · '+c.tt+' s por turno':''}`;if(c.game==='brisca')return`Brisca · ${c.bmode==='par'?'por parejas':'individual'} · ${c.max} jugadores · a ${c.bwin} mano${c.bwin>1?'s':''}${c.tt?' · '+c.tt+' s por turno':''}`;const d=c.decks||decksFor(c.max,c.jok);return`Chinchón · ${c.max} jugadores · ${d===2?'2 barajas':'1 baraja'} · ${c.jok?'con comodines':'sin comodines'} · ${limText(c)} · cerrar con ≤ ${c.cie}${c.tt?' · '+c.tt+' s por turno':''}`}
+function cfgText(c){if(c.game==='domino')return`Dominó · ${c.dmode==='par'?'por parejas':c.max+' jugadores, individual'} · a ${c.dpts} puntos${c.tt?' · '+c.tt+' s por turno':''}`;if(c.game==='raras')return MMODES.includes(c.rmode)?`MOON · ${MMNAME[c.rmode]} · ${c.rt} s ${c.rmode==='patata'?'de mecha':c.rmode==='carrera'?'por ronda':'por pregunta'}`:`MOON · ${c.rmode==='dia'?'misión del día':'preguntas al azar'} · ${c.rt} s por pregunta`;if(c.game==='barcos')return`Hundir la flota · ${c.fmode==='eq'?(c.max/2)+' contra '+(c.max/2):c.max===2?'1 contra 1':c.max+' jugadores, todos contra todos'} · flota ${c.flota==='cl'?'clásica (5 barcos)':'española (10 barcos)'} · repite disparo ${BCEXT[c.fext]||'al hundir'}${c.tt?' · '+c.tt+' s por turno':''}`;if(c.game==='brisca')return`Brisca · ${c.bmode==='par'?'por parejas':'individual'} · ${c.max} jugadores · a ${c.bwin} mano${c.bwin>1?'s':''}${c.tt?' · '+c.tt+' s por turno':''}`;const d=c.decks||decksFor(c.max,c.jok);return`Chinchón · ${c.max} jugadores · ${d===2?'2 barajas':'1 baraja'} · ${c.jok?'con comodines':'sin comodines'} · ${limText(c)} · cerrar con ≤ ${c.cie}${c.tt?' · '+c.tt+' s por turno':''}`}
 $('nombre').addEventListener('input',()=>{profile.name=$('nombre').value.trim().slice(0,16);store.set('perfil',profile)});
 
 function show(v){$('v-inicio').classList.toggle('hide',v!=='inicio');$('v-mesa').classList.toggle('hide',v!=='mesa');window.scrollTo(0,0)}
@@ -1533,7 +1703,7 @@ function renderList(){
 }
 
 function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return s}
-function gameCfg(){if(cfg.game==='raras')return{game:'raras',rmode:cfg.mmode==='mision'?cfg.rmode:cfg.mmode,max:cfg.rmax,rt:cfg.rt};if(cfg.game==='barcos')return{game:'barcos',fmode:cfg.fmode,max:cfg.fmax,flota:cfg.flota,fext:cfg.fext,tt:cfg.tt};if(cfg.game==='brisca')return{game:'brisca',bmode:cfg.bmode,max:cfg.bmax,bwin:cfg.bwin,tt:cfg.tt};return{game:'chinchon',max:cfg.max,jok:cfg.jok,lim:cfg.lim,cie:cfg.cie,tt:cfg.tt,decks:decksFor(cfg.max,cfg.jok)}}
+function gameCfg(){if(cfg.game==='domino')return{game:'domino',dmode:cfg.dmode,max:cfg.dmax,dpts:cfg.dpts,tt:cfg.tt};if(cfg.game==='raras')return{game:'raras',rmode:cfg.mmode==='mision'?cfg.rmode:cfg.mmode,max:cfg.rmax,rt:cfg.rt};if(cfg.game==='barcos')return{game:'barcos',fmode:cfg.fmode,max:cfg.fmax,flota:cfg.flota,fext:cfg.fext,tt:cfg.tt};if(cfg.game==='brisca')return{game:'brisca',bmode:cfg.bmode,max:cfg.bmax,bwin:cfg.bwin,tt:cfg.tt};return{game:'chinchon',max:cfg.max,jok:cfg.jok,lim:cfg.lim,cie:cfg.cie,tt:cfg.tt,decks:decksFor(cfg.max,cfg.jok)}}
 
 function nueva(){
   if(!profile.name){toast('Escribe tu nombre primero.');$('nombre').focus();return}
@@ -1545,7 +1715,7 @@ function startLocal(){
   st.players[me]={name:profile.name,av:profile.av,score:0,out:false};
   const nmax=st.cfg.max;
   for(let i=0;i<nmax-1;i++){const id='bot'+(i+1);st.order.push(id);st.players[id]={name:BOTS[i][0],av:BOTS[i][1],score:0,out:false,bot:true}}
-  shown=null;holdUntil=0;if(isRr(st)){mesa=rrSetup(st)}else if(isBc(st)){bcAssignTeams(st);mesa=bcSetup(st)}else{if(isBr(st))bAssignTeams(st);mesa=isBr(st)?bDeal(st):deal(st)}code=null;store.set('partida',mesa);
+  shown=null;holdUntil=0;if(isDo(st)){mesa=dSetup(st)}else if(isRr(st)){mesa=rrSetup(st)}else if(isBc(st)){bcAssignTeams(st);mesa=bcSetup(st)}else{if(isBr(st))bAssignTeams(st);mesa=isBr(st)?bDeal(st):deal(st)}code=null;store.set('partida',mesa);
   try{location.hash='local'}catch(e){}
   show('mesa');renderMesa();botTick();
 }
@@ -1555,7 +1725,7 @@ function botTick(){
   if(!mesa||!mesa.local||mesa.status!=='jugando')return;
   const id=mesa.turn;if(!mesa.players[id]||!mesa.players[id].bot)return;
   const extra=Math.max(0,holdUntil-Date.now());
-  botT=setTimeout(()=>{if(!mesa||!mesa.local||mesa.turn!==id)return;if(holdUntil>Date.now())return botTick();save(st=>isBr(st)?bBot(st,id):isBc(st)?bcBot(st,id):botMove(st,id))},(isBc(mesa)?900:isBr(mesa)?1000:mesa.phase==='robar'?900:1100)+extra);
+  botT=setTimeout(()=>{if(!mesa||!mesa.local||mesa.turn!==id)return;if(holdUntil>Date.now())return botTick();save(st=>isBr(st)?bBot(st,id):isBc(st)?bcBot(st,id):isDo(st)?dBot(st,id):botMove(st,id))},(isDo(mesa)?(mesa.last&&mesa.last.act==='draw'?450:950):isBc(mesa)?900:isBr(mesa)?1000:mesa.phase==='robar'?900:1100)+extra);
 }
 
 async function crear(){
@@ -1605,7 +1775,7 @@ $('quick').innerHTML=QUICK.map(q=>`<button type="button" data-act="chat-q" data-
 $('cform').addEventListener('submit',e=>{e.preventDefault();const v=$('cin').value;$('cin').value='';sendChat(v)});
 const MAXP=8;
 function pendingSeats(st){return seats.filter(x=>!st.order.includes(x.id))}
-function canLateJoin(st){return!!(st&&!st.local&&!isBr(st)&&!isBc(st)&&!isRr(st)&&code&&(st.status==='jugando'||st.status==='fin_mano')&&st.order&&!st.order.includes(me)&&!seats.some(x=>x.id===me)&&active(st).length+pendingSeats(st).length<MAXP)}
+function canLateJoin(st){return!!(st&&!st.local&&!isBr(st)&&!isBc(st)&&!isRr(st)&&!isDo(st)&&code&&(st.status==='jugando'||st.status==='fin_mano')&&st.order&&!st.order.includes(me)&&!seats.some(x=>x.id===me)&&active(st).length+pendingSeats(st).length<MAXP)}
 function iAmPending(st){return!!(st&&!st.local&&st.order&&!st.order.includes(me)&&seats.some(x=>x.id===me)&&st.status!=='espera')}
 function addLate(st){
   const pend=pendingSeats(st).sort((a,b)=>(a.t||0)-(b.t||0));if(!pend.length)return;
@@ -1691,7 +1861,7 @@ async function save(mut,quiet){
 function barHTML(){
   const st=mesa&&!mesa.missing?mesa:null;
   const t=st&&st.local?'Contra la máquina':'Mesa '+esc(code||'');
-  const sub=st&&st.round?(isRr(st)?`<span>MOON · ${isMm(st)?MMNAME[st.cfg.rmode]:st.dia?'misión '+st.dia:'al azar'}</span>`:isBc(st)?`<span>Hundir la flota · ronda ${st.round}</span>`:isBr(st)?`<span>Brisca · mano ${st.round} · triunfo ${SUITN[st.trumpSuit]||''}</span>`:`<span>Ronda ${st.round} · ${limText(st.cfg)}</span>`):'';
+  const sub=st&&st.round?(isDo(st)?`<span>Dominó · mano ${st.round} · ${st.cfg.dmode==='par'?dTeamsOf(st).map(t=>TEAMN[t]+' '+((st.teamScore&&st.teamScore[t])||0)).join(' · '):'a '+st.cfg.dpts}</span>`:isRr(st)?`<span>MOON · ${isMm(st)?MMNAME[st.cfg.rmode]:st.dia?'misión '+st.dia:'al azar'}</span>`:isBc(st)?`<span>Hundir la flota · ronda ${st.round}</span>`:isBr(st)?`<span>Brisca · mano ${st.round} · triunfo ${SUITN[st.trumpSuit]||''}</span>`:`<span>Ronda ${st.round} · ${limText(st.cfg)}</span>`):'';
   const mk=st&&st.order&&st.order.length&&st.status!=='espera'?'<button class="btn out" data-act="marcador">Marcador</button>':'';
   const ch=st&&!st.local&&code&&db?`<button class="btn out" data-act="chat">Chat${unread?`<span class="badge">${unread}</span>`:''}</button>`:'';
   const jn=st&&canLateJoin(st)?'<button class="btn pri" data-act="sentarse">Unirme a la partida</button>':st&&iAmPending(st)?'<span class="pend">Entras en la próxima ronda</span><button class="btn out" data-act="levantarse">Cancelar</button>':'';
@@ -1705,6 +1875,7 @@ function renderMesa(){
   if(mesa.missing){v.innerHTML=barHTML()+(mesa.fromCache?'<p class="mute">Cargando mesa…</p>':'<div class="note">Esta mesa ya no existe: quien la creó la ha eliminado.</div>');return}
   if(mesa.status==='cerrada'){v.innerHTML=barHTML()+'<div class="note">Quien creó esta mesa la ha eliminado.</div>';return}
   if(mesa.status==='espera'){shown=mesa;return renderLobby(v)}
+  if(isDo(mesa)){shown=mesa;(mesa.phase==='res'||mesa.status==='fin'?dResult:dGame)(v);return}
   if(isRr(mesa)){shown=mesa;rrGame(v);return}
   if(isBc(mesa)){shown=mesa;(mesa.status==='fin'?bcResult:bcGame)(v);bcAuto();return}
   const br=isBr(mesa);
@@ -1726,13 +1897,14 @@ function renderLobby(v){
   const host=mesa.host===me,sat=seats.some(s=>s.id===me),max=mesa.cfg.max,full=seats.length>=max;
   const shown=seats.slice(0,max);
   let h=barHTML()+`<div class="panel"><h2>Sala de espera</h2><p class="mute" style="margin:10px 0 0">${esc(cfgText(mesa.cfg))}. Código de la mesa: <b style="color:var(--mint)">${esc(code)}</b></p>
+  ${isDo(mesa)&&mesa.cfg.dmode==='par'?`<p class="mute small" style="margin:8px 0 0">Parejas por orden de llegada: 1.º y 3.º contra 2.º y 4.º. Hacen falta 4 jugadores.</p>`:''}
   ${isBc(mesa)&&mesa.cfg.fmode==='eq'?`<p class="mute small" style="margin:8px 0 0">Equipos por orden de llegada: ${mesa.cfg.max===4?'1.º y 3.º contra 2.º y 4.º':'1.º, 3.º y 5.º contra 2.º, 4.º y 6.º'}. Hacen falta ${mesa.cfg.max} jugadores.</p>`:''}
   ${isBr(mesa)&&mesa.cfg.bmode==='par'?`<p class="mute small" style="margin:8px 0 0">Parejas por orden de llegada: ${mesa.cfg.max===4?'1.º y 3.º contra 2.º y 4.º':'1.º y 4.º, 2.º y 5.º, 3.º y 6.º'}. Hacen falta ${mesa.cfg.max} jugadores.</p>`:''}
   <div class="seats">${shown.map(s=>`<div class="seat">${avHTML(s)}<span>${esc(s.name)}${s.id===mesa.host?' <span class="mute small">· crea la mesa</span>':''}</span></div>`).join('')}${'<div class="seat empty">Esperando jugador…</div>'.repeat(Math.max(0,max-shown.length))}</div><div class="row">`;
   if(WEB)h+='<button class="btn out" data-act="invitar">Invitar amigos</button>';
   if(!sat)h+=full?'<span class="mute">La mesa está completa.</span>':'<button class="btn pri" data-act="sentarse">Sentarme</button>';
   else if(!host)h+='<button class="btn out" data-act="levantarse">Dejar el asiento</button><span class="mute">Esperando a que empiece la partida.</span>';
-  if(host)h+=`<button class="btn out" data-act="eliminar">Eliminar mesa</button><button class="btn pri" data-act="empezar" ${seats.length<2||(((isBr(mesa)&&mesa.cfg.bmode==='par')||(isBc(mesa)&&mesa.cfg.fmode==='eq'))&&seats.length<max)?'disabled':''}>Empezar partida</button>`;
+  if(host)h+=`<button class="btn out" data-act="eliminar">Eliminar mesa</button><button class="btn pri" data-act="empezar" ${seats.length<2||(((isBr(mesa)&&mesa.cfg.bmode==='par')||(isBc(mesa)&&mesa.cfg.fmode==='eq')||(isDo(mesa)&&mesa.cfg.dmode==='par'))&&seats.length<max)?'disabled':''}>Empezar partida</button>`;
   h+='</div></div>';
   v.innerHTML=h;
 }
@@ -2607,6 +2779,129 @@ function mmMarcHTML(st){
   <p class="mute small">${esc(cfgText(st.cfg))}.</p><ul class="log">${[...(st.log||[])].reverse().map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>`;
 }
 document.addEventListener('submit',e=>{if(e.target&&e.target.id==='mmform'){e.preventDefault();mmSubmit($('mmin').value)}});
+/* ---------- DOMINÓ: pantallas ---------- */
+let dSel=null,dShownN=-1,dNwUntil=0;
+const DPIP={0:[],1:[[25,25]],2:[[14,14],[36,36]],3:[[13,13],[25,25],[37,37]],4:[[14,14],[36,14],[14,36],[36,36]],5:[[13,13],[37,13],[25,25],[13,37],[37,37]],6:[[15,11],[35,11],[15,25],[35,25],[15,39],[35,39]]};
+function dTileSVG(t,v){
+  const a=dA(t),b=dB(t),W=v?50:100,H=v?100:50;
+  const pips=(n,ox,oy)=>DPIP[n].map(([x,y])=>`<circle cx="${(v?x:y)+ox}" cy="${(v?y:x)+oy}" r="4.6"/>`).join('');
+  return`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect x="1.5" y="1.5" width="${W-3}" height="${H-3}" rx="7"/>${v?'<line x1="8" y1="50" x2="42" y2="50"/>':'<line x1="50" y1="8" x2="50" y2="42"/>'}<g>${pips(a,0,0)}${pips(b,v?0:50,v?50:0)}</g></svg>`;
+}
+function dTile(t,v,cls,attrs){return`<span class="dt ${v?'v':'h'} ${cls||''}" ${attrs||''} aria-label="ficha ${dA(t)} y ${dB(t)}">${dTileSVG(t,v)}</span>`}
+function dBack(){return'<span class="dt v back"></span>'}
+function dTag(st,id){if(st.cfg.dmode!=='par')return'';const t=dTeam(st,id);return`<span class="tm" style="background:${TCOL[t]}">${TEAMN[t]}</span>`}
+function dMate(st){if(st.cfg.dmode!=='par'||!st.players[me])return null;return st.order.find(x=>x!==me&&dTeam(st,x)===dTeam(st,me))}
+function dLastText(st){
+  const l=st.last;if(!l)return'';const w=l.id===me?'Tú':pname(st,l.id);
+  if(l.act==='play')return`${esc(w)} ${l.id===me?'pones':'pone'} el ${dA(l.t)}|${dB(l.t)}`;
+  if(l.act==='draw')return`${esc(w)} ${l.id===me?'robas':'roba'} del montón`;
+  return`${esc(w)} ${l.id===me?'pasas':'pasa'}`;
+}
+function dSeat(st,id,pos){
+  const p=st.players[id],n=(st.hands[id]||[]).length,mate=dMate(st)===id,l=st.last;
+  const said=l&&l.id===id&&l.act==='pass'&&st.phase==='juego'?'<span class="said">Paso</span>':'';
+  return`<div class="pl ${pos} ${st.turn===id?'turn':''} ${p.left?'out':''}" data-seat="${esc(id)}"><div class="who">${avHTML(p)}<span class="nm">${esc(p.name)}${mate?' <span class="mt">compañero</span>':''}</span>${dTag(st,id)}${st.turn===id&&st.cfg.tt?'<i class="tb"></i>':''}</div><div class="dbacks">${p.left?'<span class="mute small">Ha abandonado</span>':dBack().repeat(Math.min(n,9))+(n>9?`<b>+${n-9}</b>`:'')}${said}</div></div>`;
+}
+function dGame(v){
+  const st=mesa,cf=st.cfg,inG=st.order.includes(me)&&!st.players[me].left;
+  const myTurn=st.status==='jugando'&&st.phase==='juego'&&st.turn===me;
+  const i0=st.order.indexOf(me);let bottom=null,others;
+  if(i0>=0)others=[...st.order.slice(i0+1),...st.order.slice(0,i0)];else{bottom=st.order[0];others=st.order.slice(1)}
+  const D={1:[0,1,0],2:[1,0,1],3:[1,1,1]}[others.length]||[0,others.length,0];
+  const L=others.slice(0,D[0]),Tp=others.slice(D[0],D[0]+D[1]),R=others.slice(D[0]+D[1]);
+  if(st.last&&st.last.n!==dShownN){if(st.last.act==='play')dNwUntil=Date.now()+1400;dShownN=st.last.n}
+  const hand=inG?[...(st.hands[me]||[])].sort((a,b)=>dA(b)-dA(a)||dB(b)-dB(a)):[];
+  if(dSel&&!hand.includes(dSel))dSel=null;
+  const play=myTurn?dPlayable(st,me):[];
+  const ends=dEnds(st);
+  let msg;
+  if(myTurn)msg=`<strong class="me">Te toca <span data-tleft></span></strong>${!st.chain.length?(st.must?`Sales tú con el ${dA(st.must)}|${dB(st.must)}.`:'Sales tú: pon la ficha que quieras.'):play.length?'Elige una ficha que encaje.':dDraws(st)&&st.stock.length?'No tienes ficha: roba del montón.':'No tienes ficha: pasa.'}`;
+  else msg=`<strong>Turno de ${esc(pname(st,st.turn))}</strong>${dMate(st)===st.turn?'Juega tu compañero.':'Esperando su ficha.'}`;
+  let h=barHTML()+`<div class="table brisca domino">`;
+  h+=`<div class="side top">${Tp.map(id=>dSeat(st,id,'top')).join('')}</div><div class="side left">${L.map(id=>dSeat(st,id,'left')).join('')}</div><div class="side right">${R.map(id=>dSeat(st,id,'right')).join('')}</div>`;
+  h+=`<div class="center dcenter"><div class="dboard" data-dboard></div><div class="cmsg">${msg}<span class="tip"><br>${st.last?dLastText(st)+'. ':''}${ends?`Extremos: ${ends[0]} y ${ends[1]}`:'Mesa vacía'}${dDraws(st)?` · Montón: ${st.stock.length}`:''}</span></div></div>`;
+  if(inG){
+    const p=st.players[me],sides=dSel&&myTurn?dSides(st,dSel):[];
+    h+=`<div class="mine ${myTurn?'turn':''}" data-seat="${esc(me)}"><div class="mhead"><div class="who">${avHTML(p)}<span class="nm">Tú</span>${dTag(st,me)}${myTurn&&cf.tt?'<i class="tb"></i>':''}</div><span class="mute small">${hand.length} ${hand.length===1?'ficha':'fichas'} · ${dSum(hand)} puntos</span></div>
+    <div class="dhand">${hand.map(t=>dTile(t,true,(dSel===t?'sel ':'')+(myTurn?(play.includes(t)?'ok':'no'):''),`tabindex="0" role="button" data-act="dsel" data-t="${t}" aria-pressed="${dSel===t}"`)).join('')}</div>`;
+    if(myTurn){
+      let acts;
+      if(!play.length)acts=dDraws(st)&&st.stock.length?'<button class="btn pri" data-act="drobar">Robar</button>':'<button class="btn pri" data-act="dpasar">Paso</button>';
+      else if(dSel&&sides.length===2)acts=`<button class="btn pri" data-act="dponer" data-s="L">Poner en el ${ends[0]}</button><button class="btn pri" data-act="dponer" data-s="R">Poner en el ${ends[1]}</button>`;
+      else acts=`<button class="btn pri" data-act="dponer" data-s="${sides[0]||'R'}" ${sides.length?'':'disabled'}>Poner ficha</button>`;
+      h+=`<div class="mfoot"><p class="hint">${!play.length?'':dSel?(sides.length?(sides.length===2?'Encaja por los dos lados: elige dónde.':'Toca otra vez la ficha o pulsa «Poner ficha».'):'Esa ficha no encaja.'):'Las fichas que encajan están resaltadas.'}</p><div class="acts">${acts}</div></div>`;
+    }else h+=`<p class="hint mute">${dDraws(st)?'Si no tienes ficha que encaje, robas del montón.':'Si no tienes ficha que encaje, pasas.'}</p>`;
+    h+='</div>';
+  }else if(bottom)h+=dSeat(st,bottom,'bottom');
+  h+='</div>'+dMarcHTML(st);
+  v.innerHTML=h;dFit();
+  if(dNwUntil>Date.now())setTimeout(()=>{document.querySelectorAll('.dboard .nw').forEach(e=>e.classList.remove('nw'))},dNwUntil-Date.now());
+}
+/* la cadena se coloca en serpiente: filas alternas de izquierda a derecha y de derecha a izquierda */
+function dFit(){
+  const b=document.querySelector('[data-dboard]');if(!b||!mesa||!isDo(mesa))return;
+  const st=mesa,ch=st.chain,W=b.clientWidth-8,H=b.clientHeight-8;
+  if(!ch.length){b.innerHTML='<span class="mute small">La mesa está vacía.</span>';return}
+  let u=44,rows;
+  for(;u>=11;u--){
+    const cap=Math.max(4,Math.floor(W/u));rows=[];let cur=[],w=0;
+    for(const t of ch){const k=dDbl(t)?1:2;if(w+k>cap&&cur.length){rows.push(cur);cur=[];w=0}cur.push(t);w+=k}
+    if(cur.length)rows.push(cur);
+    if(rows.length*(u*2+6)<=H)break;
+  }
+  const last=st.last&&st.last.act==='play'&&Date.now()<dNwUntil?st.last:null;
+  let idx=0,html='';
+  rows.forEach((r,i)=>{
+    const rev=i%2===1,items=r.map(t=>({t,i:idx++}));
+    const seq=rev?[...items].reverse():items;
+    html+=`<div class="drow ${rev?'rev':''} ${rows.length===1?'one':''}">`+seq.map(({t,i:j})=>{
+      const show=rev?dB(t)+'-'+dA(t):t,end=j===0||j===ch.length-1;
+      const nw=last&&((last.side==='L'&&j===0)||(last.side==='R'&&j===ch.length-1));
+      return dTile(show,dDbl(t),(end?'end ':'')+(nw?'nw':''));
+    }).join('')+'</div>';
+  });
+  b.style.setProperty('--bu',u+'px');b.innerHTML=html;
+}
+addEventListener('resize',()=>{clearTimeout(dFit.t);dFit.t=setTimeout(dFit,60)});
+function dTeamsOf(st){return[...new Set(st.order.map(id=>dTeam(st,id)))].sort((a,b)=>a-b)}
+function dResult(v){
+  const st=mesa,r=st.res||{rows:{}},fin=st.status==='fin',teams=dTeamsOf(st),par=st.cfg.dmode==='par';
+  let title,sub;
+  if(fin){title=st.winTeam!=null&&st.order.some(id=>id===me&&dTeam(st,id)===st.winTeam)?(par?'¡Habéis ganado!':'¡Has ganado!'):'Partida terminada';sub=st.winTeam!=null?'Gana '+esc(dTeamName(st,st.winTeam))+' con '+(st.teamScore[st.winTeam]||0)+' puntos':'Sin ganador'}
+  else{title=`Mano ${st.round}: `+(r.type==='domino'?(r.by===me?'¡dominas!':'domina '+esc(pname(st,r.by))):'tranque');sub=r.win!=null?esc(dTeamName(st,r.win))+' suma '+r.pts+' puntos':'Empate en el tranque: nadie suma'}
+  if(r.type==='abandono')sub=esc(pname(st,r.by))+' ha abandonado la partida';
+  const rows=teams.map(t=>{
+    const ids=st.order.filter(id=>dTeam(st,id)===t),mineT=ids.includes(me);
+    const tiles=ids.map(id=>((r.rows[id]||{}).tiles||[]).map(x=>dTile(x,true,'m')).join('')).join('<i class="sep"></i>');
+    const pips=ids.reduce((s,id)=>s+((r.rows[id]||{}).pips||0),0);
+    return`<div class="r ${r.win===t?'win':''}"><div class="nm">${esc(par?'Pareja '+TEAMN[t]:pname(st,ids[0]))}${par?`<small class="${mineT?'':'out'}" style="${mineT?'':'color:var(--mute)'}">${esc(ids.map(id=>id===me?'Tú':pname(st,id)).join(' y '))}</small>`:''}</div>
+    <div class="mano"><div class="g">${tiles||'<span class="mute small">Sin fichas</span>'}</div></div>
+    <div class="d">${r.type==='abandono'?'—':pips}</div><div class="tt"><b>${st.teamScore[t]||0}</b><small>${r.win===t&&r.pts?'+'+r.pts:''}</small></div></div>`;
+  }).join('');
+  const imIn=st.players[me]&&!st.players[me].left,lead=st.local||st.host===me||(st.players[st.host]&&st.players[st.host].left&&dActive(st)[0]===me);
+  let btns;
+  if(fin)btns=`<button class="btn out" data-act="inicio">Volver al inicio</button>${st.local||st.host===me?'<button class="btn pri" data-act="revancha">Revancha</button>':''}`;
+  else btns=(imIn?'<button class="btn out" data-act="abandonar">Abandonar</button>':'<button class="btn out" data-act="inicio">Salir</button>')+(lead?'<button class="btn pri" data-act="dsig">Siguiente mano</button>':`<button class="btn pri" disabled>Esperando a ${esc(pname(st,st.host))}</button>`);
+  v.innerHTML=dMarcHTML(st)+`<div class="rhead"><div><h1>${title}</h1><p>${sub}</p></div><span class="mute" style="font-size:18px">A ${st.cfg.dpts} puntos</span></div>
+  <div class="rt dres"><div class="h"><span>${par?'Pareja':'Jugador'}</span><span>Fichas que quedaban</span><span class="ta">En mano</span><span class="ta">Total</span></div>${rows}</div>
+  <p class="rnote">${par?'La pareja que gana la mano suma los puntos de todas las fichas que quedan sin colocar, también las del compañero.':'Quien gana la mano suma los puntos de las fichas de los demás.'} En el tranque gana ${par?'la pareja':'el jugador'} con menos puntos.</p>
+  <div class="rbtn">${btns}</div>`;
+}
+function dMarcHTML(st){
+  if(!showMarc)return'';
+  const teams=dTeamsOf(st);
+  return`<div class="ov" data-act="cerrar-marc"><div class="panel" data-stop><div class="row" style="justify-content:space-between"><h3 style="margin:0">Marcador</h3><button class="btn out" data-act="cerrar-marc">Cerrar</button></div>
+  <div class="scroll"><table><thead><tr><th>${st.cfg.dmode==='par'?'Pareja':'Jugador'}</th>${(st.history||[]).map(x=>`<th>M${x.r}</th>`).join('')}<th>Total</th></tr></thead><tbody>${teams.map(t=>`<tr><td>${esc(dTeamName(st,t))}</td>${(st.history||[]).map(x=>`<td>${x.w===t?x.pts+(x.type==='tranque'?' T':''):'·'}</td>`).join('')}<td><b>${st.teamScore[t]||0}</b></td></tr>`).join('')}</tbody></table></div>
+  <p class="mute small">${esc(cfgText(st.cfg))}. T = tranque.</p>
+  <h3 style="margin:16px 0 8px">Últimas jugadas</h3><ul class="log">${[...(st.log||[])].reverse().map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>`;
+}
+function dDeco(){return'<div class="ddeco">'+['6-6','5-3','4-1','6-2','3-3'].map((t,i)=>dTile(t,i%2===0)).join('')+'</div>'}
+function dTap(t){
+  const st=mesa;if(!st||!isDo(st))return;
+  const myTurn=st.status==='jugando'&&st.phase==='juego'&&st.turn===me;
+  if(myTurn&&dSel===t){const s=dSides(st,t);if(s.length===1){dSel=null;return save(x=>dPlay(x,me,t,s[0]))}}
+  dSel=dSel===t?null:t;renderMesa();
+}
 function rrDeco(){return'<div class="rr-deco"><b>Di algo que tenga cola</b><span><i class="lvb l1">perro · 10 m</i><i class="lvb l3">fila · 60 m</i><i class="lvb l5">chaqué · 100 m</i></span></div>'}
 document.addEventListener('click',e=>{
   if(!e.target.closest('.namerow')&&!$('avs').classList.contains('hide')){$('avs').classList.add('hide');$('avbtn').setAttribute('aria-expanded','false')}
@@ -2674,7 +2969,7 @@ function act(a,t){
     case'cerrar-marc':showMarc=false;return renderMesa();
     case'invitar':{
       const url=location.href.split('#')[0]+'#mesa-'+code;
-      const gt=isRr(mesa)?'MOON':isBc(mesa)?'Hundir la flota':isBr(mesa)?'Brisca':'Chinchón',q=isRr(mesa)?'¿Jugamos a MOON?':isBc(mesa)?'¿Echamos una partida a hundir la flota?':isBr(mesa)?'¿Echamos una brisca?':'¿Echamos un chinchón?';
+      const gt=isDo(mesa)?'Dominó':isRr(mesa)?'MOON':isBc(mesa)?'Hundir la flota':isBr(mesa)?'Brisca':'Chinchón',q=isDo(mesa)?'¿Echamos un dominó?':isRr(mesa)?'¿Jugamos a MOON?':isBc(mesa)?'¿Echamos una partida a hundir la flota?':isBr(mesa)?'¿Echamos una brisca?':'¿Echamos un chinchón?';
       if(navigator.share)navigator.share({title:gt,text:q+' Mesa '+code,url}).catch(()=>{});
       else if(navigator.clipboard)navigator.clipboard.writeText(q+' Entra en mi mesa '+code+': '+url).then(()=>toast('Enlace copiado. Pégalo en vuestro grupo.'),()=>toast(url));
       else toast(url);
@@ -2693,6 +2988,7 @@ function act(a,t){
       if(isBr(st)){st.cfg.max=ss.length;bAssignTeams(st);return bDeal(st)}
       if(isBc(st)){st.cfg.max=ss.length;bcAssignTeams(st);return bcSetup(st)}
       if(isRr(st)){st.cfg.max=ss.length;return rrSetup(st)}
+      if(isDo(st)){if(st.cfg.dmode==='par'&&ss.length!==4)return null;st.cfg.max=ss.length;return dSetup(st)}
       st.cfg.decks=decksFor(ss.length,st.cfg.jok);
       return deal(st);
     });
@@ -2700,6 +2996,7 @@ function act(a,t){
       if(!(st.local||st.host===me)||st.status!=='fin')return null;
       if(isBc(st)){addLog(st,'Empieza la revancha.');return bcSetup(st)}
       if(isRr(st))return rrSetup(st,true);
+      if(isDo(st))return dSetup(st);
       for(const id of st.order){st.players[id].score=0;st.players[id].out=false;delete st.players[id].left}
       st.history=[];st.round=0;st.winner=null;st.log=[];addLog(st,'Empieza la revancha.');
       if(isBr(st)){st.winTeam=null;bAssignTeams(st);return bDeal(st)}
@@ -2715,6 +3012,11 @@ function act(a,t){
     case'rrvote':if(mesa&&isRr(mesa)&&mesa.phase==='rev'){const id=t.dataset.id,val=t.dataset.v==='1';return rrSeatWrite(d=>{d.vt[rrK(mesa)+'_'+id]=val})}return;
     case'rrnext':return save(s=>isRr(s)?rrStep(s,rrCur(s),rrVotes(s),Date.now(),true):null);
     case'rrcompartir':return rrShare();
+    case'dsel':return dTap(t.dataset.t);
+    case'dponer':{const tl=dSel,s=t.dataset.s;if(!tl)return;dSel=null;return save(x=>dPlay(x,me,tl,s))}
+    case'drobar':return save(x=>dDraw(x,me));
+    case'dpasar':return save(x=>dPass(x,me));
+    case'dsig':return save(x=>isDo(x)?dNextHand(x):null);
     case'mmseguir':return save(s=>isMm(s)?(s.cfg.rmode==='carrera'?mmCarStep(s,s.cur||{},{},Date.now(),true):mmConStep(s,s.cl||{},{},Date.now(),true)):null,true);
     case'mmlisto':if(mesa&&isMm(mesa)&&mesa.phase==='rev'){const k=mmKeyReady(mesa);return rrSeatWrite(d=>{d.vt[k]=true})}return;
     case'bcview':bcView=t.dataset.id;return renderMesa();
@@ -2733,7 +3035,7 @@ function act(a,t){
     case'bcforzar':return save(st=>bcLead(st)===me?bcBegin(st,bcSeatFleets(st)):null);
     case'abandonar':
       if(mesa&&mesa.local){store.set('partida',null);return inicio()}
-      return save(st=>isBr(st)?bAbandon(st,me):isBc(st)?bcAbandon(st,me):isRr(st)?(isMm(st)?mmAbandon(st,me):rrAbandon(st,me)):abandon(st,me)).then(inicio);
+      return save(st=>isBr(st)?bAbandon(st,me):isBc(st)?bcAbandon(st,me):isDo(st)?dAbandon(st,me):isRr(st)?(isMm(st)?mmAbandon(st,me):rrAbandon(st,me)):abandon(st,me)).then(inicio);
     case'robar':sel=null;return save(st=>drawCard(st,me,t.dataset.from));
     case'sel':if(isBr(mesa)&&sel===t.dataset.c&&mesa.turn===me&&mesa.status==='jugando'){const c=sel;sel=null;return save(st=>bPlay(st,me,c))}
       sel=sel===t.dataset.c?null:t.dataset.c;return renderMesa();
@@ -2762,7 +3064,7 @@ setInterval(()=>{
   }
   if(!mine||(busy&&!st.local))return;
   enforced=key;sel=null;
-  save(s=>s.turn===st.turn&&s.turnStart===st.turnStart?(isBr(s)?bTimeout(s,s.turn):isBc(s)?bcTimeout(s,s.turn):timeoutMove(s,s.turn)):null,true);
+  save(s=>s.turn===st.turn&&s.turnStart===st.turnStart?(isBr(s)?bTimeout(s,s.turn):isBc(s)?bcTimeout(s,s.turn):isDo(s)?dTimeout(s,s.turn):timeoutMove(s,s.turn)):null,true);
 },250);
 me=store.get('id',null);if(!me){me='u'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);store.set('id',me)}
 renderProfile();renderCfg();renderSeguir();show('inicio');
